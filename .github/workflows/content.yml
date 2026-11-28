@@ -1,0 +1,51 @@
+# Keeps the Cloudflare D1 database in step with public/: only decks, docs and word-info buckets
+# whose content changed are rewritten (api/scripts/sync.mjs), so the free plan's 100k daily row
+# writes are enough and the live API never goes empty.
+#
+# Needs repository secrets CLOUDFLARE_API_TOKEN (D1 edit) and CLOUDFLARE_ACCOUNT_ID.
+name: Sync content to D1
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - public/decks/**
+      - public/courses/**
+      - public/grammar/**
+      - public/sentences/**
+      - public/talk/**
+      - public/words/**
+      - public/docs/**
+      - api/scripts/**
+      - api/schema.sql
+      - .github/workflows/content.yml
+  workflow_dispatch:
+
+concurrency:
+  group: content-d1
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - run: npm ci
+        working-directory: api
+
+      - name: Sync changed content
+        working-directory: api
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "No CLOUDFLARE_API_TOKEN, skipping."; exit 0; fi
+          npm run sync -- --remote

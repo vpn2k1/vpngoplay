@@ -7,6 +7,7 @@ DROP TABLE IF EXISTS sentences;
 DROP TABLE IF EXISTS word_info;
 DROP TABLE IF EXISTS docs;
 DROP TABLE IF EXISTS meta;
+DROP TABLE IF EXISTS hashes;
 
 -- Topic decks and course lessons: the deck without its words and sentences (JSON), plus columns to
 -- filter on. catalog_pos is the deck's place in the catalog (topic decks only; null for lessons).
@@ -61,4 +62,11 @@ CREATE TABLE docs (
 CREATE TABLE meta (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
+);
+
+-- Content hash per unit (deck, doc, word_info bucket), so scripts/sync.mjs rewrites only what changed.
+-- Keep in step with HASHES_DDL in scripts/sync.mjs.
+CREATE TABLE hashes (
+  key TEXT PRIMARY KEY,
+  hash TEXT NOT NULL
 );

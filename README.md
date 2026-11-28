@@ -409,7 +409,7 @@ Chạy tay: GitHub → **Actions → Generate audio → Run workflow**. Trong l�
 
 - **Giọng mặc định:** `af_heart` (Anh), `jf_alpha` (Nhật), `zf_xiaoxiao` (Trung). Đổi bằng biến `TTS_VOICE_EN`, `TTS_VOICE_JA`, `TTS_VOICE_ZH` trong workflow.
 - **Dùng Google Cloud TTS thay Kokoro:** cần key và bật thanh toán, rồi chạy `npm run audio -- --provider google` với `GOOGLE_TTS_API_KEY` trong `.env`.
-- **Khi đủ 27.000 từ** (khoảng 60.000 đoạn, vài trăm MB): nên đưa `public/audio/` lên Cloudflare R2 và đặt `VITE_AUDIO_BASE_URL`.
+- **Âm thanh trên Cloudflare R2:** bucket `vpngoplay-audio`, phục vụ qua `https://audio.vpndigital.io.vn`; web đọc từ đó khi đặt `VITE_AUDIO_BASE_URL=https://audio.vpndigital.io.vn`. Workflow tự tải clip mới và `manifest.json` lên R2 khi có secret `CLOUDFLARE_API_TOKEN` (quyền R2 edit) và `CLOUDFLARE_ACCOUNT_ID`; clip vẫn được commit vào `public/audio/` để dự phòng.
 
 ## API (`api/`, đang thử nghiệm)
 
@@ -443,6 +443,8 @@ Rồi chạy web với `VITE_API_URL=http://127.0.0.1:8787 npm run dev`.
 1. `npx wrangler d1 create vpngoplay`, rồi ghi `database_id` vào `wrangler.jsonc`.
 2. `npm run seed && node scripts/apply.mjs --remote`.
 3. `npm run deploy`.
+
+Đồng bộ khi nội dung đổi: `npm run sync -- --remote` (trong `api/`) chỉ ghi lại bộ từ / tài liệu có nội dung khác lần trước (so băm trong bảng `hashes`), nên vừa đủ trong 100.000 dòng ghi/ngày của gói Free và API không bị trống lúc chạy. `--dry-run` chỉ in những gì sẽ đổi. Workflow `.github/workflows/content.yml` tự chạy lệnh này khi `public/` đổi trên `main`, cần secret `CLOUDFLARE_API_TOKEN` (quyền D1 edit) và `CLOUDFLARE_ACCOUNT_ID`. Database nạp bằng bản cũ chưa có bảng `hashes`: chạy `npm run compare -- --api <url>`, nếu khớp thì `npm run sync -- --remote --adopt` một lần.
 
 ## Chạy local
 

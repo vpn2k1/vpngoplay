@@ -73,6 +73,21 @@ jobs:
       - name: Write manifest
         run: node scripts/generate-audio.mjs --manifest
 
+      # The app plays clips from R2 (VITE_AUDIO_BASE_URL). Clips first, manifest last, so the
+      # manifest never names a clip that isn't there yet. Skipped until the secrets are set.
+      # shortcut: clips no longer used stay in R2 (hash-named, harmless); prune if storage matters.
+      - name: Upload to R2
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "No CLOUDFLARE_API_TOKEN, skipping R2."; exit 0; fi
+          put() { npx --yes wrangler@4 r2 object put "vpngoplay-audio/$1" --file "public/audio/$1" --remote --ct "$2" --cc "$3" </dev/null; }
+          git add public/audio
+          git diff --cached --name-only --diff-filter=AM -- 'public/audio/*.mp3' | sed 's#^public/audio/##' |
+            while read -r f; do put "$f" audio/mpeg "public, max-age=31536000, immutable"; done
+          put manifest.json application/json "public, max-age=300"
+
       - name: Commit clips
         run: |
           git add public/audio
