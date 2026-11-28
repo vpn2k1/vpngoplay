@@ -1,4 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
+import { dataUrl } from './dataUrl'
 import type {
   CourseData,
   CourseSummary,
@@ -14,10 +15,9 @@ import type {
   Track,
 } from './types'
 
-// Static JSON on Vercel's CDN for now. Swap these URLs for /api/* serverless
-// functions when decks move into a database.
+// Static JSON on the CDN, or the same content from the API when VITE_API_URL is set (dataUrl.ts).
 async function fetchJson<T>(url: string): Promise<T> {
-  const res = await fetch(url)
+  const res = await fetch(dataUrl(url))
   if (!res.ok) throw new Error(`Không tải được ${url} (${res.status})`)
   return res.json() as Promise<T>
 }
@@ -52,7 +52,7 @@ export const decksQuery = (deckIds: string[]) =>
 export const coursesQuery = queryOptions({
   queryKey: ['courses'],
   queryFn: async () => {
-    const res = await fetch('/courses/index.json')
+    const res = await fetch(dataUrl('/courses/index.json'))
     const type = res.headers.get('content-type') ?? ''
     return res.ok && type.includes('json') ? ((await res.json()) as CourseSummary[]) : []
   },

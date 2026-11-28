@@ -1,0 +1,26 @@
+{
+  "name": "vpngoplay-api",
+  "private": true,
+  "version": "0.1.0",
+  "description": "VpngoPlay API (Hono on Cloudflare Workers, D1): the content the web and mobile apps read.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "seed": "node scripts/seed.mjs",
+    "db:local": "node scripts/seed.mjs && node scripts/apply.mjs --local",
+    "compare": "node scripts/compare.mjs",
+    "typecheck": "tsc --noEmit",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "hono": "^4.13.13"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261009.1",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.149.0"
+  }
+}

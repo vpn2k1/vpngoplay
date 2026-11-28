@@ -2,6 +2,7 @@
 // scripts/vocab/word-info.mjs from the open dictionaries). Loaded once per language, when a page
 // first shows word details.
 import { queryOptions, useQuery } from '@tanstack/react-query'
+import { dataUrl } from './dataUrl'
 import type { Lang } from './types'
 
 export interface WordInfo {
@@ -22,7 +23,7 @@ export const wordInfoQuery = (lang: Lang) =>
   queryOptions({
     queryKey: ['word-info', lang],
     queryFn: async () => {
-      const res = await fetch(`/words/${lang}.json`)
+      const res = await fetch(dataUrl(`/words/${lang}.json`))
       if (!res.ok) throw new Error(`/words/${lang}.json: ${res.status}`)
       return ((await res.json()) as WordInfoFile).words
     },

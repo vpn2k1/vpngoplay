@@ -1,0 +1,17 @@
+// Cloudflare Worker for the VpngoPlay API. Local: `npm run db:local` then `npm run dev`.
+// Deploy: `npx wrangler d1 create vpngoplay`, put the printed database_id below, then
+// `node scripts/apply.mjs --remote` and `npm run deploy`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vpngoplay-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "vpngoplay",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ]
+}

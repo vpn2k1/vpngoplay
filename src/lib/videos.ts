@@ -4,6 +4,7 @@
 // new video → add { "id", "title", "group" } at the top of the JSON (the id is the number at the
 // end of the video's link).
 import { queryOptions } from '@tanstack/react-query'
+import { dataUrl } from './dataUrl'
 
 export type VideoGroup = 'listening' | 'vocab' | 'talk' | 'quiz'
 
@@ -35,7 +36,7 @@ export const playerUrl = (id: string, autoplay: boolean) =>
 export const videosQuery = queryOptions({
   queryKey: ['tiktok-videos'],
   queryFn: async () => {
-    const res = await fetch('/docs/tiktok.json')
+    const res = await fetch(dataUrl('/docs/tiktok.json'))
     if (!res.ok) throw new Error(`/docs/tiktok.json: ${res.status}`)
     return (await res.json()) as VideoChannel
   },

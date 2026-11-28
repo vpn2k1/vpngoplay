@@ -411,6 +411,39 @@ Chạy tay: GitHub → **Actions → Generate audio → Run workflow**. Trong l�
 - **Dùng Google Cloud TTS thay Kokoro:** cần key và bật thanh toán, rồi chạy `npm run audio -- --provider google` với `GOOGLE_TTS_API_KEY` trong `.env`.
 - **Khi đủ 27.000 từ** (khoảng 60.000 đoạn, vài trăm MB): nên đưa `public/audio/` lên Cloudflare R2 và đặt `VITE_AUDIO_BASE_URL`.
 
+## API (`api/`, đang thử nghiệm)
+
+Backend riêng để web và app mobile dùng chung nội dung: **Hono** chạy trên **Cloudflare Workers**, dữ liệu trong **D1** (SQLite). Hiện API chỉ đọc nội dung học. Tài khoản, tiến độ và bảng xếp hạng vẫn ở Supabase.
+
+| Endpoint | Nội dung | File tĩnh tương ứng |
+|---|---|---|
+| `GET /v1/decks` · `/v1/decks/:id` | danh mục bộ từ · một bộ từ / bài học | `decks/index.json` · `decks/<id>.json` |
+| `GET /v1/courses` · `/:id` · `/:id/words` | lộ trình | `courses/…` |
+| `GET /v1/grammar[/:id]` · `/v1/sentences[/:id]` · `/v1/talk[/:id]` | ngữ pháp · gói câu · hội thoại | `grammar/…` · `sentences/…` · `talk/…` |
+| `GET /v1/word-info/:lang[/:term]` | loại từ và các dạng (cả ngôn ngữ, hoặc từng từ) | `words/<lang>.json` |
+| `GET /v1/videos` | video TikTok | `docs/tiktok.json` |
+| `GET /v1/search?lang=en&q=thanh long` | tìm từ theo từ gốc hoặc nghĩa tiếng Việt | (mới, cần database) |
+
+- **Dữ liệu trả về giống hệt file tĩnh**, nên web chỉ cần đặt `VITE_API_URL` là đọc từ API, không đặt thì đọc file như cũ (`src/lib/dataUrl.ts`). `npm run compare` trong `api/` so từng file trong `public/` với API (hiện 2.266/2.266 giống hệt).
+- **Dung lượng D1:** khoảng 37 MB cho toàn bộ nội dung (1.873 bộ, 37.877 từ). Âm thanh không đưa vào DB.
+- **Cache:** mỗi response được cache ở edge của Cloudflare; mỗi lần nạp dữ liệu mới thì đổi khóa cache, nên nội dung mới hiện ngay.
+
+Chạy thử trên máy (cần Node 22, xem `api/.nvmrc`):
+
+```bash
+cd api && npm install
+npm run db:local    # public/ → .seed/*.sql → D1 cục bộ (~1 phút)
+npm run dev         # http://127.0.0.1:8787
+npm run compare     # (terminal khác) so API với file tĩnh
+```
+
+Rồi chạy web với `VITE_API_URL=http://127.0.0.1:8787 npm run dev`.
+
+Đưa lên Cloudflare:
+1. `npx wrangler d1 create vpngoplay`, rồi ghi `database_id` vào `wrangler.jsonc`.
+2. `npm run seed && node scripts/apply.mjs --remote`.
+3. `npm run deploy`.
+
 ## Chạy local
 
 ```bash
