@@ -466,6 +466,16 @@ npx vercel --prod # bản production
 
 `vercel.json` đã có rewrite để các route của SPA (vd. `/decks/ja-exam-n5/match`) không bị 404 khi tải lại trang.
 
+## Deploy lên Cloudflare Pages (play.vpndigital.io.vn)
+
+1. Cloudflare → **Workers & Pages → Create → Pages → Connect to Git** → chọn repo, nhánh production `main`.
+2. Build command `npm run build`, output `dist`.
+3. Biến môi trường build: `VITE_AUDIO_BASE_URL=https://audio.vpndigital.io.vn`, `VITE_API_URL` (URL Worker API), `VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY`.
+4. **Custom domains** → `play.vpndigital.io.vn` (Cloudflare tự tạo CNAME).
+5. Nếu dùng đăng nhập, thêm `https://play.vpndigital.io.vn` vào Supabase Auth → Redirect URLs.
+
+`public/_redirects` là rewrite SPA của Pages (tương đương `vercel.json`).
+
 ## Tài khoản & bảng xếp hạng
 
 Phần này không bắt buộc: chưa cấu hình Supabase thì app vẫn chạy, tiến độ chỉ lưu trên máy.
