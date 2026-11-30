@@ -7,7 +7,7 @@ import { FLAG, SpeechBalloon } from '../components/icons'
 import { QuestionCard } from '../components/QuestionCard'
 import { QuestionForm } from '../components/QuestionForm'
 import { Button, cx } from '../components/ui'
-import { supabase, useCloud } from '../lib/cloud'
+import { cloudEnabled, useCloud } from '../lib/cloud'
 import {
   PAGE_SIZE,
   fetchQuestionIds,
@@ -121,7 +121,7 @@ function CommunityPage() {
   const ids = useQuery({
     queryKey: ['community', 'ids', lang, filter, userId ?? null],
     queryFn: () => fetchQuestionIds(lang, filter),
-    enabled: !!supabase && !!userId,
+    enabled: cloudEnabled && !!userId,
     staleTime: 0,
   })
   // "Của tôi" stays newest first
@@ -176,11 +176,10 @@ function CommunityPage() {
         )}
       </section>
 
-      {!supabase ? (
+      {!cloudEnabled ? (
         <p className="flex gap-2 rounded-3xl bg-white p-5 text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-800">
           <CloudOff className="mt-0.5 size-5 shrink-0" />
-          Mục Cộng đồng cần bật tài khoản (Supabase). Người quản trị xem hướng dẫn trong README › Tài khoản &amp; bảng xếp
-          hạng.
+          Mục Cộng đồng cần bật tài khoản (chưa đặt VITE_API_URL).
         </p>
       ) : !userId ? (
         <Link

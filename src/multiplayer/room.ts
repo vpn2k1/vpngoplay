@@ -1,14 +1,13 @@
 // A room of the "Chơi cùng" tab: people who joined with the same room code.
 //
-// Transport: a Supabase Realtime channel `room:<code>` — Presence lists who is in the room,
-// Broadcast carries the messages. Without Supabase (local development) the tabs of one browser
-// talk over a BroadcastChannel instead, so rooms can be tried on one machine.
+// Transport: a WebSocket to the room's Durable Object on the API (api/src/room.ts), which lists the
+// members and relays every message to everyone. Without the API (local development) the tabs of
+// one browser talk over a BroadcastChannel instead, so rooms can be tried on one machine.
 //
 // The host (whoever has been in the room longest, so the creator first) referees: it runs the
 // rules in games.ts, applies the players' actions and timers, and broadcasts the whole state.
 // When the host leaves, the next player takes over from the last state they received.
-import type { RealtimeChannel } from '@supabase/supabase-js'
-import { supabase } from '../lib/cloud'
+import { cloudEnabled, roomUrl } from '../lib/cloud'
 import type { Lang } from '../lib/types'
 import { MULTI_GAMES, type Action, type Match, type MultiGameId } from './games'
 
@@ -100,37 +99,44 @@ export const formatCode = (code: string) => `${code.slice(0, 3)} ${code.slice(3)
 // ---------------------------------------------------------------------------------------------
 // Transports
 
-class SupabaseTransport implements Transport {
-  private channel: RealtimeChannel | null = null
+class SocketTransport implements Transport {
+  private socket: WebSocket | null = null
+  private closed = false
+  private tries = 0
   private code: string
   constructor(code: string) {
     this.code = code
   }
 
   join(me: Member, on: { members: (m: Member[]) => void; message: (m: Message) => void }) {
-    if (!supabase) return
-    const channel = supabase.channel(`room:${this.code}`, {
-      config: { presence: { key: me.id }, broadcast: { self: true } },
-    })
-    channel
-      .on('presence', { event: 'sync' }, () => {
-        const state = channel.presenceState<Member>()
-        on.members(Object.values(state).map((list) => list[0]))
-      })
-      .on('broadcast', { event: 'msg' }, ({ payload }) => on.message(payload as Message))
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED') void channel.track(me)
-      })
-    this.channel = channel
+    const open = () => {
+      const socket = new WebSocket(roomUrl(this.code))
+      this.socket = socket
+      socket.onopen = () => {
+        this.tries = 0
+        socket.send(JSON.stringify({ k: 'join', member: me }))
+      }
+      socket.onmessage = ({ data }) => {
+        const m = JSON.parse(String(data)) as { k: string; members?: Member[]; message?: Message }
+        if (m.k === 'members') on.members(m.members ?? [])
+        else if (m.k === 'msg' && m.message) on.message(m.message)
+      }
+      // A dropped connection rejoins with the same id, so the room just sees a short absence.
+      socket.onclose = () => {
+        if (!this.closed && this.tries < 5) setTimeout(open, 500 * ++this.tries)
+      }
+    }
+    open()
   }
 
   send(message: Message) {
-    void this.channel?.send({ type: 'broadcast', event: 'msg', payload: message })
+    if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify({ k: 'msg', message }))
   }
 
   leave() {
-    if (this.channel) void supabase?.removeChannel(this.channel)
-    this.channel = null
+    this.closed = true
+    this.socket?.close()
+    this.socket = null
   }
 }
 
@@ -197,8 +203,8 @@ class LocalTransport implements Transport {
   }
 }
 
-/** Rooms work with Supabase, or in development between tabs of one browser. */
-export const roomsAvailable = !!supabase || import.meta.env.DEV
+/** Rooms work through the API, or in development between tabs of one browser. */
+export const roomsAvailable = cloudEnabled || import.meta.env.DEV
 
 export const createTransport = (code: string, local: boolean): Transport =>
-  supabase && !local ? new SupabaseTransport(code) : new LocalTransport(code)
+  cloudEnabled && !local ? new SocketTransport(code) : new LocalTransport(code)

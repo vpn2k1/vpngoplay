@@ -2,7 +2,7 @@
 // from the API in api/ when VITE_API_URL is set (e.g. http://127.0.0.1:8787 with `npm run dev` there).
 // Both return the same JSON, so nothing else changes.
 
-const API = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || ''
+export const API = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || ''
 
 /** "/decks/en-basic-001.json" → its API route ("/v1/decks/en-basic-001"); keep in sync with api/src/index.ts. */
 export function apiPath(file: string) {

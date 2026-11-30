@@ -1,7 +1,7 @@
 // Community multiple-choice questions (tab "Cộng đồng"): signed-in learners post questions and answer
-// each other's. Schema: supabase/migrations/0002_community_questions.sql, pages and redo in 0006.
+// each other's. Routes: api/src/social.ts.
 import { z } from 'zod'
-import { supabase } from './cloud'
+import { api } from './cloud'
 import type { Lang } from './types'
 import { seededRandom, shuffle } from './utils'
 
@@ -54,69 +54,50 @@ export const questionSchema = z
 export type QuestionInput = z.output<typeof questionSchema>
 
 const ERRORS: Record<string, string> = {
-  'too many questions today': `Hôm nay bạn đã đăng ${DAILY_POSTS} câu hỏi, mai đăng tiếp nhé.`,
-  'question not found': 'Câu hỏi này đã bị xoá.',
-  'not signed in': 'Bạn cần đăng nhập.',
-  'invalid options': 'Đáp án chưa hợp lệ: cần 2–4 đáp án khác nhau.',
-  'not answered': 'Bạn chưa trả lời câu này.',
-}
-
-function fail(error: { message: string }): never {
-  throw new Error(ERRORS[error.message] ?? error.message)
-}
-
-function client() {
-  if (!supabase) throw new Error('Chưa bật tài khoản (Supabase).')
-  return supabase
+  too_many_questions: `Hôm nay bạn đã đăng ${DAILY_POSTS} câu hỏi, mai đăng tiếp nhé.`,
+  question_not_found: 'Câu hỏi này đã bị xoá.',
+  invalid_question: 'Đáp án chưa hợp lệ: cần 2–4 đáp án khác nhau.',
+  not_answered: 'Bạn chưa trả lời câu này.',
 }
 
 /** The ids of the questions in a tab, newest first (the app shuffles and pages them). */
-export async function fetchQuestionIds(lang: Lang, filter: QuestionFilter) {
-  const { data, error } = await client().rpc('question_ids', { p_lang: lang, p_filter: filter })
-  if (error) fail(error)
-  return data as number[]
-}
+export const fetchQuestionIds = (lang: Lang, filter: QuestionFilter) =>
+  api<number[]>(`/questions/ids?lang=${lang}&filter=${filter}`, {}, ERRORS)
 
 /** The questions of one page, in the order of `ids` (deleted ones left out). */
 export async function fetchQuestionsById(ids: number[]) {
-  const { data, error } = await client().rpc('questions_by_id', { p_ids: ids })
-  if (error) fail(error)
-  const byId = new Map((data as Question[]).map((q) => [q.id, q]))
+  if (!ids.length) return []
+  const rows = await api<Question[]>(`/questions?ids=${ids.join(',')}`, {}, ERRORS)
+  const byId = new Map(rows.map((q) => [q.id, q]))
   return ids.flatMap((id) => byId.get(id) ?? [])
 }
 
 export async function postQuestion(lang: Lang, q: QuestionInput) {
-  const { data, error } = await client().rpc('post_question', {
-    p_lang: lang,
-    p_body: q.body,
-    p_options: q.options.map((o) => o.text),
-    p_correct: q.correct,
-    p_explanation: q.explanation || null,
-  })
-  if (error) fail(error)
-  return data as number
+  const { id } = await api<{ id: number }>(
+    '/questions',
+    {
+      body: {
+        lang,
+        body: q.body,
+        options: q.options.map((o) => o.text),
+        correct: q.correct,
+        explanation: q.explanation || null,
+      },
+    },
+    ERRORS,
+  )
+  return id
 }
 
-export async function answerQuestion(id: number, choice: number): Promise<AnswerResult> {
-  const { data, error } = await client().rpc('answer_question', { p_id: id, p_choice: choice })
-  if (error) fail(error)
-  const row = (data as AnswerResult[])[0]
-  if (!row) throw new Error(ERRORS['question not found'])
-  return row
-}
+export const answerQuestion = (id: number, choice: number) =>
+  api<AnswerResult>(`/questions/${id}/answer`, { body: { choice } }, ERRORS)
 
 /** Answers again a question answered wrong ("Làm lại"); right this time, it leaves that tab. */
-export async function retryQuestion(id: number, choice: number): Promise<AnswerResult> {
-  const { data, error } = await client().rpc('retry_question', { p_id: id, p_choice: choice })
-  if (error) fail(error)
-  const row = (data as AnswerResult[])[0]
-  if (!row) throw new Error(ERRORS['question not found'])
-  return row
-}
+export const retryQuestion = (id: number, choice: number) =>
+  api<AnswerResult>(`/questions/${id}/retry`, { body: { choice } }, ERRORS)
 
 export async function deleteQuestion(id: number) {
-  const { error } = await client().rpc('delete_question', { p_id: id })
-  if (error) fail(error)
+  await api(`/questions/${id}`, { method: 'DELETE' }, ERRORS)
 }
 
 // One random stream per question and seed, so a question keeps its place and option order until the seed changes.

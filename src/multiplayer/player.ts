@@ -1,12 +1,12 @@
 import { useMemo } from 'react'
-import { supabase, useCloud } from '../lib/cloud'
+import { cloudEnabled, useCloud } from '../lib/cloud'
 import { useProgress } from '../lib/store'
 
 export interface Player {
   id: string
   name: string
   avatar: string
-  /** a development guest: plays between tabs of this browser instead of over Supabase */
+  /** a development guest: plays between tabs of this browser instead of over the API */
   local?: boolean
 }
 
@@ -27,7 +27,7 @@ function tabId() {
 
 /**
  * Development only: `?guest=1` in the address lets a signed-out tab play as a guest, with the other
- * tabs of the browser (add `realtime=1` to go through Supabase instead). Remembered for the tab.
+ * tabs of the browser (add `realtime=1` to go through the API instead). Remembered for the tab.
  */
 function devGuest(): { realtime: boolean } | null {
   if (!import.meta.env.DEV) return null
@@ -53,11 +53,11 @@ export function usePlayer(): Player | null {
   return useMemo(() => {
     // Players are told apart per tab: the same account in two tabs must not look like one person
     // (the room would merge them and ignore the host's messages as its own).
-    if (supabase && userId)
+    if (cloudEnabled && userId)
       return { id: `${userId}.${tabId()}`, name: cloudName || localName || 'Người chơi', avatar: avatar || '🙂' }
     const guest = devGuest()
     if (!guest) return null
     const id = `dev-${tabId()}`
-    return { id, name: `${localName || 'Khách'} ${id.slice(-3)}`, avatar: '🙂', local: !(supabase && guest.realtime) }
+    return { id, name: `${localName || 'Khách'} ${id.slice(-3)}`, avatar: '🙂', local: !(cloudEnabled && guest.realtime) }
   }, [userId, cloudName, avatar, localName])
 }

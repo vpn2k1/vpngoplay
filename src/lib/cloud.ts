@@ -1,16 +1,13 @@
-// Accounts, cloud progress and leaderboards (Supabase). Optional: without
-// VITE_SUPABASE_URL / VITE_SUPABASE_KEY the app keeps progress on this device only.
-// Schema: supabase/migrations/0001_accounts_leaderboard.sql
-import { AuthError, createClient, type Session } from '@supabase/supabase-js'
+// Accounts, cloud progress and leaderboards, through the API in api/ (Cloudflare Worker + D1). Optional:
+// without VITE_API_URL the app keeps progress on this device only. Routes: api/src/social.ts.
 import { create } from 'zustand'
+import { API } from './dataUrl'
 import type { SrsCard } from './srs'
 import { useProgress, type Profile, type SavedWord } from './store'
 import type { Lang } from './types'
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const key = import.meta.env.VITE_SUPABASE_KEY as string | undefined
-
-export const supabase = url && key ? createClient(url, key, { auth: { flowType: 'pkce' } }) : null
+/** Whether accounts are available (the API is configured). */
+export const cloudEnabled = !!API
 
 /** The part of the progress store that follows the learner across devices (settings stay per device). */
 export interface ProgressSnapshot {
@@ -98,16 +95,13 @@ export function bestPerGame(bestScores: Record<string, number>, games: readonly 
 // Stored format
 
 /**
- * The account's data as stored in the database (accounts.data): one JSON document per account, with
+ * The account's data as stored in the database (accounts.data in D1): one JSON document per account, with
  * one-letter keys, arrays instead of objects, flashcards grouped by deck and times in minutes, so it
  * is about a third of the size of the progress kept on the device.
  */
 export interface PackedProgress {
   /** Format version */
   v: 1
-  /** Display name and avatar on the leaderboards; changed only through set_profile */
-  n?: string
-  a?: string
   /** Learner profile (name, languages, track, daily goal) */
   p: Profile | null
   /** Total XP */
@@ -193,10 +187,14 @@ export interface CloudProfile {
   avatar: string
 }
 
+export interface CloudSession {
+  user: { id: string; username: string }
+}
+
 type SyncStatus = 'off' | 'signed-out' | 'syncing' | 'synced' | 'error'
 
 interface CloudState {
-  session: Session | null
+  session: CloudSession | null
   profile: CloudProfile | null
   status: SyncStatus
   lastSync: number | null
@@ -206,24 +204,116 @@ interface CloudState {
 export const useCloud = create<CloudState>(() => ({
   session: null,
   profile: null,
-  status: supabase ? 'signed-out' : 'off',
+  status: cloudEnabled ? 'signed-out' : 'off',
   lastSync: null,
   error: null,
 }))
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
+const ERRORS: Record<string, string> = {
+  invalid_credentials: 'Sai tên tài khoản hoặc mật khẩu.',
+  username_taken: 'Tên tài khoản này đã có người dùng, hãy chọn tên khác.',
+  invalid_username: 'Tên tài khoản không hợp lệ.',
+  weak_password: 'Mật khẩu cần từ 6 ký tự.',
+  not_signed_in: 'Bạn cần đăng nhập.',
+  invalid_profile: 'Tên hoặc ảnh đại diện chưa hợp lệ.',
+  too_large: 'Dữ liệu quá lớn để đồng bộ.',
+}
+
+/** A message for an API error code (the errors of the community tab are in community.ts). */
+export const apiMessage = (code: string, extra: Record<string, string> = {}) => extra[code] ?? ERRORS[code] ?? code
+
+const TOKEN_KEY = 'vpngoplay-token'
+const token = {
+  get: () => {
+    try {
+      return localStorage.getItem(TOKEN_KEY)
+    } catch {
+      return null
+    }
+  },
+  set: (value: string | null) => {
+    try {
+      if (value) localStorage.setItem(TOKEN_KEY, value)
+      else localStorage.removeItem(TOKEN_KEY)
+    } catch {
+      // storage unavailable: the account only lasts until the tab closes
+    }
+  },
+}
+
+/** Calls the API as the signed-in account; throws an Error with a readable message, code in `.code`. */
+export async function api<T = unknown>(
+  path: string,
+  init: { method?: string; body?: unknown } = {},
+  messages: Record<string, string> = {},
+): Promise<T> {
+  const t = token.get()
+  const res = await fetch(`${API}/v1${path}`, {
+    method: init.method ?? (init.body === undefined ? 'GET' : 'POST'),
+    headers: {
+      ...(t ? { Authorization: `Bearer ${t}` } : {}),
+      ...(init.body === undefined ? {} : { 'Content-Type': 'application/json' }),
+    },
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+  }).catch(() => {
+    throw new Error('Không kết nối được máy chủ.')
+  })
+  const data = await res.json().catch(() => null)
+  if (!res.ok) {
+    const code = String(data?.error ?? res.status)
+    if (res.status === 401 && t && code === 'not_signed_in') endSession()
+    throw Object.assign(new Error(apiMessage(code, messages)), { code })
+  }
+  return data as T
+}
+
+/** WebSocket address of a room, with the token the API checks. */
+export const roomUrl = (code: string) =>
+  `${API.replace(/^http/, 'ws')}/v1/rooms/${code}?token=${encodeURIComponent(token.get() ?? '')}`
+
+interface Signed {
+  token: string
+  user: { id: string; username: string }
+  profile: { name: string; avatar: string }
+}
+
+function start({ token: t, user, profile }: Signed) {
+  token.set(t)
+  useCloud.setState({ session: { user }, profile: { display_name: profile.name, avatar: profile.avatar } })
+}
+
+// The session is dropped locally (expired or revoked token).
+function endSession() {
+  token.set(null)
+  pulled = null
+  sent = null
+  useCloud.setState({ session: null, profile: null, status: 'signed-out', lastSync: null })
+}
+
+/** Signs in again from the token kept on this device, if any. */
+export async function restoreSession() {
+  if (!cloudEnabled || !token.get()) return
+  try {
+    const me = await api<Signed & { data: Partial<PackedProgress> | null }>('/me')
+    useCloud.setState({
+      session: { user: me.user },
+      profile: { display_name: me.profile.name, avatar: me.profile.avatar },
+    })
+  } catch (e) {
+    if ((e as { code?: string }).code !== 'not_signed_in') useCloud.setState({ status: 'error', error: message(e) })
+  }
+}
+
 /** Sets the display name and/or avatar on the leaderboards. */
 export async function updateProfile(patch: Partial<CloudProfile>) {
-  if (!supabase || !useCloud.getState().session) return
-  const { error } = await supabase.rpc('set_profile', { p_name: patch.display_name, p_avatar: patch.avatar })
-  if (error) throw error
-  useCloud.setState((s) => ({
-    profile: {
-      display_name: patch.display_name ?? s.profile?.display_name ?? '',
-      avatar: patch.avatar ?? s.profile?.avatar ?? '🙂',
-    },
-  }))
+  if (!useCloud.getState().session) return
+  const saved = await api<{ name: string; avatar: string }>('/me/profile', {
+    method: 'PUT',
+    body: { name: patch.display_name, avatar: patch.avatar },
+  })
+  useCloud.setState({ profile: { display_name: saved.name, avatar: saved.avatar } })
 }
 
 // The account whose progress was merged into this device's: uploading before that would overwrite it.
@@ -234,7 +324,7 @@ let sent: { userId: string; json: string } | null = null
 /** Uploads the progress (one request, and only when it changed since the last upload). */
 export async function pushProgress(games: readonly string[]) {
   const userId = useCloud.getState().session?.user.id
-  if (!supabase || !userId) return
+  if (!userId) return
   if (pulled !== userId) {
     await pullProgress()
     if (pulled !== userId) return
@@ -243,9 +333,10 @@ export async function pushProgress(games: readonly string[]) {
   const json = JSON.stringify(packed)
   if (sent?.userId === userId && sent.json === json) return
   useCloud.setState({ status: 'syncing', error: null })
-  const { error } = await supabase.rpc('save_progress', { p_data: packed })
-  if (error) {
-    useCloud.setState({ status: 'error', error: error.message })
+  try {
+    await api('/me/progress', { method: 'PUT', body: { data: packed } })
+  } catch (e) {
+    useCloud.setState({ status: 'error', error: message(e) })
     return
   }
   sent = { userId, json }
@@ -255,87 +346,34 @@ export async function pushProgress(games: readonly string[]) {
 /** Downloads the account (name, avatar and progress) and merges its progress into this device's. */
 export async function pullProgress() {
   const userId = useCloud.getState().session?.user.id
-  if (!supabase || !userId) return
+  if (!userId) return
   useCloud.setState({ status: 'syncing', error: null })
-  const { data, error } = await supabase.from('accounts').select('data').eq('id', userId).maybeSingle()
-  if (error) {
-    useCloud.setState({ status: 'error', error: error.message })
+  try {
+    const me = await api<Signed & { data: Partial<PackedProgress> | null }>('/me')
+    useCloud.setState({ profile: { display_name: me.profile.name, avatar: me.profile.avatar } })
+    useProgress.setState(mergeProgress(snapshotOf(useProgress.getState()), unpackProgress(me.data)))
+  } catch (e) {
+    useCloud.setState({ status: 'error', error: message(e) })
     return
   }
-  const doc = (data?.data ?? null) as Partial<PackedProgress> | null
-  useCloud.setState({ profile: doc?.n ? { display_name: doc.n, avatar: doc.a || '🙂' } : null })
-  useProgress.setState(mergeProgress(snapshotOf(useProgress.getState()), unpackProgress(doc)))
   pulled = userId
   useCloud.setState({ status: 'synced', lastSync: Date.now() })
 }
 
-// Accounts made with a username sign in to Supabase Auth with a made-up address on the app's own
-// domain: it passes Supabase's email checks, and no mail can be delivered to it (the domain has no
-// mail server), so no one else can receive a password reset for it.
-const USERNAME_DOMAIN = 'vpngoplay.vercel.app'
 export const USERNAME_RE = /^[a-z0-9_]{3,20}$/
-
-const usernameEmail = (username: string) => `${username.trim().toLowerCase()}@${USERNAME_DOMAIN}`
-
-/** The username of an account made with one; null for other accounts (Google). */
-export function usernameOf(email: string | undefined) {
-  return email?.endsWith(`@${USERNAME_DOMAIN}`) ? email.slice(0, -USERNAME_DOMAIN.length - 1) : null
-}
-
-const AUTH_ERRORS: Record<string, string> = {
-  invalid_credentials: 'Sai tên tài khoản hoặc mật khẩu.',
-  user_already_exists: 'Tên tài khoản này đã có người dùng, hãy chọn tên khác.',
-  email_exists: 'Tên tài khoản này đã có người dùng, hãy chọn tên khác.',
-  weak_password: 'Mật khẩu quá yếu, hãy chọn mật khẩu dài hơn.',
-  email_address_invalid: 'Tên tài khoản không hợp lệ.',
-  signup_disabled: 'Hiện chưa mở đăng ký tài khoản mới.',
-  email_provider_disabled: 'Hiện chưa mở đăng nhập bằng tên tài khoản.',
-  over_request_rate_limit: 'Thử quá nhiều lần, hãy đợi vài phút rồi thử lại.',
-  email_not_confirmed:
-    'Tài khoản chưa được kích hoạt: người quản trị cần tắt "Confirm email" trong Supabase (xem README › Tài khoản & bảng xếp hạng).',
-}
-
-/** A Vietnamese message for a Supabase Auth error. */
-export function authMessage(e: unknown) {
-  if (e instanceof AuthError) {
-    if (e.code && AUTH_ERRORS[e.code]) return AUTH_ERRORS[e.code]
-    if (/provider is not enabled/i.test(e.message)) return 'Chưa bật đăng nhập bằng Google.'
-  }
-  return message(e)
-}
 
 /** Creates an account with a username and password, signed in right away. */
 export async function signUp(username: string, password: string, name: string) {
-  if (!supabase) return
-  const { data, error } = await supabase.auth.signUp({
-    email: usernameEmail(username),
-    password,
-    options: { data: { name } },
-  })
-  if (error) throw new Error(authMessage(error))
-  // Without a session the project still asks for email confirmation, which a username account can't do.
-  if (!data.session) throw new Error(AUTH_ERRORS.email_not_confirmed)
+  start(await api<Signed>('/auth/signup', { body: { username, password, name } }))
 }
 
 export async function signIn(username: string, password: string) {
-  if (!supabase) return
-  const { error } = await supabase.auth.signInWithPassword({ email: usernameEmail(username), password })
-  if (error) throw new Error(authMessage(error))
-}
-
-export async function signInWithGoogle() {
-  if (!supabase) return
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo: `${window.location.origin}/settings` },
-  })
-  if (error) throw new Error(authMessage(error))
+  start(await api<Signed>('/auth/login', { body: { username, password } }))
 }
 
 export async function signOut() {
-  await supabase?.auth.signOut()
-  pulled = null
-  sent = null
+  await api('/auth/logout', { method: 'POST', body: {} }).catch(() => {})
+  endSession()
 }
 
 // ---------------------------------------------------------------------------
@@ -349,14 +387,9 @@ export interface LeaderboardRow {
   value: number
 }
 
-export async function fetchLeaderboard(board: { kind: 'xp'; period: 'week' | 'all' } | { kind: 'game'; game: string }) {
-  if (!supabase) return []
-  const { data, error } =
-    board.kind === 'xp'
-      ? await supabase.rpc('leaderboard_xp', { p_period: board.period, p_limit: 50 })
-      : await supabase.rpc('leaderboard_game', { p_game: board.game, p_limit: 50 })
-  if (error) throw error
-  return (
-    data as { rank: number; user_id: string; display_name: string; avatar: string; xp?: number; score?: number }[]
-  ).map((r) => ({ ...r, rank: Number(r.rank), value: Number(r.xp ?? r.score ?? 0) }))
+export function fetchLeaderboard(board: { kind: 'xp'; period: 'week' | 'all' } | { kind: 'game'; game: string }) {
+  if (!cloudEnabled) return Promise.resolve([] as LeaderboardRow[])
+  return api<LeaderboardRow[]>(
+    board.kind === 'xp' ? `/leaderboard?kind=xp&period=${board.period}` : `/leaderboard?kind=game&game=${board.game}`,
+  )
 }

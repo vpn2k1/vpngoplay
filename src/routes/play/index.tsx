@@ -37,8 +37,7 @@ function PlayHub() {
       {!roomsAvailable ? (
         <p className="flex gap-2 rounded-3xl bg-white p-5 text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-800">
           <CloudOff className="mt-0.5 size-5 shrink-0" />
-          Chơi cùng cần bật tài khoản (Supabase). Người quản trị xem hướng dẫn trong README › Tài khoản &amp; bảng xếp
-          hạng.
+          Chơi cùng cần bật tài khoản (chưa đặt VITE_API_URL).
         </p>
       ) : !player ? (
         <LoginNeeded />

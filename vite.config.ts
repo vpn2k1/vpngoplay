@@ -51,7 +51,7 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         // Libraries in chunks of their own: they rarely change, so after a deploy returning visitors
-        // only download the app's code again, not ~650 KB of React, Supabase, motion…
+        // only download the app's code again, not ~650 KB of React, motion…
         codeSplitting: {
           groups: [
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 30 },
@@ -61,7 +61,6 @@ export default defineConfig({
               test: /node_modules[\\/](motion|motion-dom|motion-utils|framer-motion)[\\/]/,
               priority: 20,
             },
-            { name: 'supabase', test: /node_modules[\\/](@supabase|iceberg-js|tslib)[\\/]/, priority: 20 },
             { name: 'zod', test: /node_modules[\\/]zod[\\/]/, priority: 20 },
           ],
         },
@@ -69,7 +68,7 @@ export default defineConfig({
     },
   },
   test: {
-    // Tests never talk to the real Supabase project configured in .env.local.
-    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_KEY: '' },
+    // Tests never talk to the real API configured in .env.local.
+    env: { VITE_API_URL: '' },
   },
 })

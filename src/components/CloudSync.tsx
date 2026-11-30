@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { ARCADE_GAME_IDS } from '../arcade/gameIds'
-import { pullProgress, pushProgress, supabase, useCloud } from '../lib/cloud'
+import { cloudEnabled, pullProgress, pushProgress, restoreSession, useCloud } from '../lib/cloud'
 import { useProgress } from '../lib/store'
 
 const GAME_IDS = ARCADE_GAME_IDS
@@ -9,23 +9,17 @@ const PUSH_DELAY = 3000
 /**
  * Keeps the signed-in account in sync: on sign-in the account's progress is merged into this
  * device's and uploaded back; afterwards every change is uploaded a few seconds later.
- * Renders nothing; does nothing when Supabase isn't configured.
+ * Renders nothing; does nothing when the API isn't configured.
  */
 export function CloudSync() {
   const userId = useCloud((s) => s.session?.user.id)
 
   useEffect(() => {
-    if (!supabase) return
-    supabase.auth.getSession().then(({ data }) => useCloud.setState({ session: data.session }))
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      // Token refreshes fire too; keep the same object while the user doesn't change.
-      if (session?.user.id !== useCloud.getState().session?.user.id) useCloud.setState({ session })
-    })
-    return () => data.subscription.unsubscribe()
+    void restoreSession()
   }, [])
 
   useEffect(() => {
-    if (!supabase) return
+    if (!cloudEnabled) return
     if (!userId) {
       useCloud.setState({ profile: null, status: 'signed-out', lastSync: null })
       return

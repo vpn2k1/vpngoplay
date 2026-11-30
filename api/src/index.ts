@@ -15,6 +15,7 @@
 //   GET /v1/search?lang=en&q=…       words by term or meaning (new: needs a database)
 import { Hono, type Context } from 'hono'
 import { cors } from 'hono/cors'
+import { social } from './social'
 import { readCatalog, readDeck, readDoc, readVersion, readWordInfo, searchWords } from './content'
 
 type Env = { Bindings: { DB: D1Database } }
@@ -100,6 +101,8 @@ v1.get('/search', async (c) => {
 
 v1.notFound((c) => c.json({ error: 'not found' }, 404))
 
+// Per-user routes first: they answer on their own and never reach the content cache below.
+app.route('/v1', social)
 app.route('/v1', v1)
 app.notFound((c) => c.json({ error: 'not found' }, 404))
 app.onError((err, c) => {
@@ -107,4 +110,5 @@ app.onError((err, c) => {
   return c.json({ error: 'server error' }, 500)
 })
 
+export { Room } from './room'
 export default app

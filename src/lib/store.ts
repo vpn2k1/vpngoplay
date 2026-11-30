@@ -101,7 +101,7 @@ const initial = {
   saved: {} as Record<string, SavedWord>,
 }
 
-// Kept in localStorage; a signed-in account also saves it to Supabase (lib/cloud.ts).
+// Kept in localStorage; a signed-in account also saves it to the API (lib/cloud.ts).
 export const useProgress = create<ProgressState>()(
   persist(
     (set, get) => ({

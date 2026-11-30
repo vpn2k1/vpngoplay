@@ -4,9 +4,8 @@ import {
   gameOfScoreKey,
   mergeProgress,
   packProgress,
-  supabase,
+  cloudEnabled,
   unpackProgress,
-  usernameOf,
   type ProgressSnapshot,
 } from './cloud'
 
@@ -146,17 +145,11 @@ describe('stored format', () => {
   })
 
   it('has no progress for an account that only has a name yet', () => {
-    expect(unpackProgress({ n: 'An' })).toBeNull()
+    expect(unpackProgress({})).toBeNull()
     expect(unpackProgress(null)).toBeNull()
   })
 })
 
-it('reads the username of username accounts only', () => {
-  expect(usernameOf('minh_anh@vpngoplay.vercel.app')).toBe('minh_anh')
-  expect(usernameOf('someone@gmail.com')).toBeNull()
-  expect(usernameOf(undefined)).toBeNull()
-})
-
-it('stays local-only without Supabase configuration', () => {
-  expect(supabase).toBeNull()
+it('stays local-only without the API configured', () => {
+  expect(cloudEnabled).toBe(false)
 })

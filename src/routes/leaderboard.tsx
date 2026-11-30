@@ -7,7 +7,7 @@ import { ARCADE_GAMES } from '../arcade/games'
 import { ARCADE_GAME_IDS, type ArcadeGameId } from '../arcade/gameIds'
 import { GAME_ICON } from '../components/icons'
 import { cx } from '../components/ui'
-import { fetchLeaderboard, supabase, useCloud } from '../lib/cloud'
+import { cloudEnabled, fetchLeaderboard, useCloud } from '../lib/cloud'
 
 const GAME_IDS: [ArcadeGameId, ...ArcadeGameId[]] = [...ARCADE_GAME_IDS]
 
@@ -33,7 +33,7 @@ function LeaderboardPage() {
   const query = useQuery({
     queryKey: ['leaderboard', board, board === 'game' ? game : null, me ?? null],
     queryFn: () => fetchLeaderboard(board === 'game' ? { kind: 'game', game } : { kind: 'xp', period: board }),
-    enabled: !!supabase,
+    enabled: cloudEnabled,
     refetchInterval: 60_000,
   })
   const unit = board === 'game' ? 'điểm' : 'XP'
@@ -95,11 +95,10 @@ function LeaderboardPage() {
         </div>
       )}
 
-      {!supabase ? (
+      {!cloudEnabled ? (
         <p className="flex gap-2 rounded-3xl bg-white p-5 text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-800">
           <CloudOff className="mt-0.5 size-5 shrink-0" />
-          Bảng xếp hạng cần bật tài khoản (Supabase). Người quản trị xem hướng dẫn trong README › Tài khoản &amp; bảng
-          xếp hạng.
+          Bảng xếp hạng cần bật tài khoản (chưa đặt VITE_API_URL).
         </p>
       ) : query.isPending ? (
         <p className="py-10 text-center text-slate-500">Đang tải…</p>
@@ -149,7 +148,7 @@ function LeaderboardPage() {
         </ol>
       )}
 
-      {supabase && !me && (
+      {cloudEnabled && !me && (
         <Link
           to="/settings"
           className="block rounded-2xl border-2 border-dashed border-indigo-300 p-4 text-center font-bold text-indigo-600 transition hover:bg-indigo-50 dark:border-indigo-800 dark:hover:bg-indigo-950"

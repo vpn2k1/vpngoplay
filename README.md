@@ -19,7 +19,7 @@ Câu hỏi **"Bạn thuộc nhóm nào?"** (lúc bắt đầu và trong Cài đ�
 - Nhóm người học không quyết định bộ từ trong trò chơi: mọi bộ từ (ôn tập, lộ trình, chủ đề, thành ngữ) đều hiện ngang nhau và không có bộ chọn sẵn. Nhóm Trẻ em vẫn chơi mặc định ở chế độ chọn đáp án, có hình minh hoạ và thêm thời gian.
 - Mỗi hội thoại khai báo các nhóm phù hợp trong trường `tracks` (`public/talk/*.json`).
 
-**Stack:** React 19 · Vite · TanStack Router (file-based) · TanStack Query · react-hook-form + zod · Zustand (persist) · Tailwind CSS v4 · Motion (animation) · canvas-confetti · deploy lên Vercel.
+**Stack:** React 19 · Vite · TanStack Router (file-based) · TanStack Query · react-hook-form + zod · Zustand (persist) · Tailwind CSS v4 · Motion (animation) · canvas-confetti · deploy lên Cloudflare (Workers + D1 + R2).
 
 **Icon:**
 - [Lucide](https://lucide.dev) (`lucide-react`) cho nút điều khiển.
@@ -403,7 +403,7 @@ Mọi từ, câu ví dụ, câu luyện, nội dung Ngữ pháp & Phát âm, h�
 Cách workflow chạy:
 1. Mỗi lần push lên `main` có thay đổi nội dung (`public/decks`, `public/grammar`, `public/talk`, `public/sentences`…), workflow chỉ tạo file cho câu mới hoặc câu đã sửa.
 2. Nó xoá file không còn dùng, ghi `public/audio/manifest.json`, rồi tự commit.
-3. Vercel deploy lại theo commit đó.
+3. Workflow Deploy chạy lại theo commit đó (bỏ qua commit chỉ có audio).
 
 Chạy tay: GitHub → **Actions → Generate audio → Run workflow**. Trong lúc chờ, câu chưa có file sẽ dùng giọng có sẵn của máy.
 
@@ -413,7 +413,7 @@ Chạy tay: GitHub → **Actions → Generate audio → Run workflow**. Trong l�
 
 ## API (`api/`, đang thử nghiệm)
 
-Backend riêng để web và app mobile dùng chung nội dung: **Hono** chạy trên **Cloudflare Workers**, dữ liệu trong **D1** (SQLite). Hiện API chỉ đọc nội dung học. Tài khoản, tiến độ và bảng xếp hạng vẫn ở Supabase.
+Backend riêng để web và app mobile dùng chung nội dung: **Hono** chạy trên **Cloudflare Workers**, dữ liệu trong **D1** (SQLite). API phục vụ nội dung học (chỉ đọc) và cả tài khoản, tiến độ, bảng xếp hạng, câu hỏi cộng đồng, phòng chơi cùng (D1 + Durable Objects).
 
 | Endpoint | Nội dung | File tĩnh tương ứng |
 |---|---|---|
@@ -453,19 +453,6 @@ npm install
 npm run dev
 ```
 
-## Deploy lên Vercel
-
-Cách 1: đẩy repo lên GitHub → vercel.com → **Add New Project** → chọn repo. Vercel tự nhận Vite nhờ `vercel.json`.
-
-Cách 2: dùng CLI:
-
-```bash
-npx vercel        # bản preview
-npx vercel --prod # bản production
-```
-
-`vercel.json` đã có rewrite để các route của SPA (vd. `/decks/ja-exam-n5/match`) không bị 404 khi tải lại trang.
-
 ## Deploy lên Cloudflare (play.vpndigital.io.vn)
 
 Web chạy như một Worker phục vụ file tĩnh (`wrangler.jsonc` ở thư mục gốc; Cloudflare đã gộp Pages vào Workers). Audio nằm trên R2 nên `public/.assetsignore` bỏ `audio` khỏi bản deploy.
@@ -476,37 +463,22 @@ VITE_AUDIO_BASE_URL=https://audio.vpndigital.io.vn npm run build
 npx wrangler deploy        # gắn luôn custom domain play.vpndigital.io.vn
 ```
 
-`VITE_SUPABASE_URL` / `VITE_SUPABASE_KEY` lấy từ `.env`. Nếu dùng đăng nhập, thêm `https://play.vpndigital.io.vn` vào Supabase Auth → Redirect URLs.
+Mỗi lần push lên `main`, workflow `.github/workflows/deploy.yml` tự deploy cả API và web (cần secret `CLOUDFLARE_API_TOKEN` quyền Workers + D1 + zone, và `CLOUDFLARE_ACCOUNT_ID`).
 
 ## Tài khoản & bảng xếp hạng
 
-Phần này không bắt buộc: chưa cấu hình Supabase thì app vẫn chạy, tiến độ chỉ lưu trên máy.
+Phần này không bắt buộc: không đặt `VITE_API_URL` thì app vẫn chạy, tiến độ chỉ lưu trên máy. Tài khoản chạy trên API Cloudflare (`api/src/social.ts`, bảng trong `api/accounts.sql`).
 
-- **Đăng ký:** tên tài khoản + mật khẩu (không cần email), kèm tên hiển thị và avatar. Có thể đăng nhập bằng Google.
-- **Mỗi tài khoản là 1 dòng, dữ liệu là 1 chuỗi JSON** (`accounts.data`), gồm tên, avatar, XP, streak, lịch ôn flashcard, kỷ lục và sổ từ.
+- **Đăng ký:** tên tài khoản + mật khẩu (không cần email, không lấy lại được mật khẩu), kèm tên hiển thị và avatar. Mật khẩu băm PBKDF2; đăng nhập trả về token lưu trên máy, phía server chỉ giữ SHA-256 của token (bảng `sessions`, hạn 60 ngày).
+- **Mỗi tài khoản là 1 dòng, dữ liệu là 1 chuỗi JSON** (`accounts.data`), gồm XP, streak, lịch ôn flashcard, kỷ lục và sổ từ.
   - Định dạng `PackedProgress` trong `src/lib/cloud.ts`: khoá 1 chữ cái, mảng thay cho object, flashcard gom theo bộ từ, thời gian tính theo phút.
   - Kích thước chỉ còn khoảng 1/3 so với dữ liệu trên máy (1.000 thẻ flashcard: 83 KB → 26 KB).
 - **Đồng bộ:**
   - Khi đăng nhập, dữ liệu trên cloud được gộp với dữ liệu trên máy, không mất gì.
   - Sau đó, mỗi thay đổi được gửi lên sau 3 giây bằng **1 request**, và chỉ gửi khi dữ liệu có thay đổi.
   - App không bao giờ gửi lên trước khi đã gộp xong, nên lỗi mạng không làm mất tiến độ trên cloud.
-- **Bảng xếp hạng** (XP tuần, XP mọi lúc, điểm từng game):
-  - Đọc các cột Postgres tự sinh từ JSON, không phải đọc cả JSON của mọi người.
-  - Chỉ hiện tên hiển thị và avatar.
-  - Tên và avatar chỉ đổi được qua `set_profile`, nên một máy khác gửi tiến độ cũ lên cũng không làm tên bị đổi lại.
-
-Cài đặt (làm một lần):
-
-1. Tạo project trên [supabase.com](https://supabase.com) (gói Free là đủ).
-2. Vào **SQL Editor**, chạy lần lượt các file trong `supabase/migrations/`: `0001_accounts_leaderboard.sql`, `0002_community_questions.sql` (tab Cộng đồng), `0003_community_samples.sql` (30 câu hỏi mẫu), `0004_community_learners.sql` (60 câu hỏi mẫu đứng tên nhiều người học), `0005_community_100.sql` (thêm 100 câu), `0006_community_pages_retry.sql` (phân trang và tab Làm lại; app từ bản này cần file này, nên chạy trước khi deploy).
-3. Vào **Authentication → Sign In / Providers → Email**: giữ Email ở trạng thái bật, và **tắt "Confirm email"**. Tài khoản đăng ký bằng tên dùng một email ảo (`<tên>@vpngoplay.vercel.app`) nên không nhận được thư xác nhận.
-4. Vào Project Settings → API, lấy Project URL và publishable key:
-   - Ghi vào `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY`).
-   - Thêm vào Environment Variables trên Vercel, rồi redeploy.
-5. (Tuỳ chọn) Đăng nhập bằng Google:
-   - Tạo OAuth client trên Google Cloud Console, với redirect URI `https://<project>.supabase.co/auth/v1/callback`.
-   - Bật provider Google trong Supabase.
-   - Thêm `https://<domain>/**` vào Authentication → URL Configuration → Redirect URLs.
+- **Bảng xếp hạng** (XP tuần, XP mọi lúc, điểm từng game): đọc thẳng từ JSON của tài khoản (`json_extract`), chỉ hiện tên hiển thị và avatar. Tuần tính từ thứ Hai theo giờ Việt Nam.
+- **Cài đặt:** `cd api && npm run db:accounts -- --remote` tạo bảng (chạy lại được, không đụng nội dung); workflow Deploy cũng chạy lệnh này.
 
 ### 🤝 Chơi cùng (`/play`)
 
@@ -524,15 +496,13 @@ Tab cho người đã đăng nhập: tạo phòng, gửi mã 6 số cho bạn b�
   - Mỗi game có số người tối đa: phòng đủ thì người tiếp theo thấy "Phòng đã đủ người". Ván đang chơi thì người mới không vào được, nhưng người trong ván tải lại trang vẫn vào lại được.
   - Chủ phòng chọn bộ từ (lộ trình, chủ đề, thành ngữ của ngôn ngữ đang chọn) và bấm **Bắt đầu** khi đủ số người tối thiểu.
   - Thắng được +30 XP, chơi hết ván được +10 XP.
-- **Kết nối:** dùng Supabase Realtime, không cần bảng hay migration mới.
-  - Mỗi phòng là một kênh `room:<mã>`. Presence cho biết ai đang trong phòng; Broadcast chuyển nước đi và trạng thái.
-  - Kênh dùng chế độ public: trong Project Settings → Realtime, giữ bật "Allow public access" (mặc định).
+- **Kết nối:** WebSocket tới Durable Object `Room` của API (`api/src/room.ts`), mỗi mã phòng một object. Nó giữ danh sách người trong phòng (presence) và chuyển mọi tin nhắn tới tất cả, kể cả người gửi; không cần bảng.
 - **Trọng tài:** máy chủ phòng chạy luật (`src/multiplayer/games.ts`, có test), đồng hồ, và gửi trạng thái cho mọi người.
   - Chủ phòng thoát thì một người chơi khác được chọn **ngẫu nhiên** làm chủ phòng mới, tiếp quản từ trạng thái cuối cùng. Lựa chọn "rút thăm" từ mã phòng và người chủ cũ (`pickHost`), nên mọi máy chọn ra cùng một người mà không cần hỏi nhau; ưu tiên người đang có ghế.
   - Ai vào hoặc rời phòng, và ai thành chủ phòng mới, đều hiện thông báo cho mọi người trong phòng.
   - Người mất kết nối hơn 20 giây (chuyển app, rớt mạng) bị tính là rời ván.
 - **Người chơi:** mỗi tab là một người chơi (id tài khoản + mã của tab), nên một tài khoản mở ở 2 tab hay 2 máy vẫn là 2 người; tải lại trang thì vẫn là người cũ.
-- **Thử trên máy:** khi chạy `npm run dev`, thêm `?guest=1` vào địa chỉ (ví dụ `/play?guest=1`) để tab đó chơi với tư cách khách không cần đăng nhập; các tab khách cùng trình duyệt chơi với nhau qua BroadcastChannel. Thêm cả `realtime=1` để khách đi qua Supabase Realtime thật. Tab nhớ chế độ này tới khi đóng. Bản deploy luôn bắt buộc đăng nhập; chưa đăng nhập thì tab Chơi cùng hiện thông báo cần đăng nhập.
+- **Thử trên máy:** khi chạy `npm run dev`, thêm `?guest=1` vào địa chỉ (ví dụ `/play?guest=1`) để tab đó chơi với tư cách khách không cần đăng nhập; các tab khách cùng trình duyệt chơi với nhau qua BroadcastChannel. Thêm cả `realtime=1` để khách đi qua WebSocket thật (cần `VITE_API_URL`). Tab nhớ chế độ này tới khi đóng. Bản deploy luôn bắt buộc đăng nhập; chưa đăng nhập thì tab Chơi cùng hiện thông báo cần đăng nhập.
 
 ### 👥 Cộng đồng (`/community`)
 
@@ -550,23 +520,9 @@ Tab dành cho người đã đăng nhập: đặt câu hỏi trắc nghiệm cho
 - **Làm lại:** các câu trả lời sai được hỏi lại (ẩn đáp án). Làm lại đúng được +2 XP, câu đó rời tab Làm lại (tab Làm sai ghi "đã làm lại đúng"). Lần làm lại không đổi tỉ lệ % của câu hỏi.
 - **Phân trang:** 20 câu mỗi trang, có số trang (`?page=`). App tải danh sách id của cả tab một lần rồi cắt trang, nên trả lời câu ở trang này không làm lệch các trang sau.
 - **Thứ tự:** câu hỏi (trên toàn bộ tab) và các đáp án được xáo ngẫu nhiên, xáo lại mỗi lần mở trang, tải lại hoặc quay lại tab. "Của tôi" xếp mới nhất lên đầu.
-- **Câu hỏi mẫu:**
-  - `0003`: 30 câu, mỗi ngôn ngữ 10 câu, đứng tên VpngoPlay.
-  - `0004`: 60 câu, mỗi ngôn ngữ 20 câu, đứng tên 16 người học (tên và avatar lưu ở cột `sample_name`, `sample_avatar`), thời gian đăng rải trong 12 ngày trước lúc chạy. Chạy lại không thêm câu trùng.
-  - `0005`: thêm 100 câu (34 tiếng Anh, 33 tiếng Nhật, 33 tiếng Trung), đứng tên 30 người học (16 người của `0004` và 14 người mới), rải trong 20 ngày trước lúc chạy. Cần chạy `0004` trước.
-  - Không ai xoá được câu mẫu trong app. Xoá trong SQL Editor: `delete from public.questions where author is null and sample_name is not null;` (câu của `0004` và `0005`) hoặc `... where author is null;` (mọi câu mẫu).
-- **Dữ liệu:**
-  - Bảng `questions` lưu luôn số người chọn mỗi đáp án (`counts`), nên tải danh sách không phải đếm lại câu trả lời.
-  - Bảng `answers` chỉ lưu 1 dòng nhỏ cho mỗi người, mỗi câu.
-  - Mọi thao tác đi qua các hàm SQL: đăng, trả lời, xoá trong `0002`; danh sách id, trang câu hỏi và làm lại (`question_ids`, `questions_by_id`, `retry_question`) trong `0006`.
+- **Dữ liệu:** bảng `questions` (câu hỏi, đáp án đúng, giải thích) và `answers` (một dòng cho mỗi người, mỗi câu; `fixed` = đã làm lại đúng) trong `api/accounts.sql`. Số người chọn mỗi đáp án được đếm từ `answers` khi hiện đáp án. Mỗi người đăng tối đa 20 câu/ngày.
 
-**Quên mật khẩu:** tài khoản không gắn email nên người dùng không tự đặt lại được. Quản trị viên đặt mật khẩu mới trong SQL Editor:
-
-```sql
-update auth.users
-set encrypted_password = extensions.crypt('mat-khau-moi', extensions.gen_salt('bf'))
-where email = 'ten_tai_khoan@vpngoplay.vercel.app';
-```
+**Quên mật khẩu:** tài khoản không gắn email nên người dùng không tự đặt lại được. Quản trị viên xoá tài khoản trong D1 (`wrangler d1 execute vpngoplay --remote --command "DELETE FROM accounts WHERE username='…'"`) để người đó đăng ký lại.
 
 ## Thêm bộ từ mới
 
@@ -606,6 +562,5 @@ data/enriched/            # kết quả Claude sinh, từng bài
 
 ## Lộ trình tiếp theo
 
-- **API serverless:** thư mục `api/` (Vercel Functions) để lấy bộ từ từ DB; chỉ cần đổi URL trong `lib/api.ts`.
-- **AI:** nhập vai hội thoại, sinh bộ từ theo chủ đề, chấm bài viết IELTS (gọi Claude API từ Vercel Function, có giới hạn lượt/ngày).
+- **AI:** nhập vai hội thoại, sinh bộ từ theo chủ đề, chấm bài viết IELTS (gọi Claude API từ Cloudflare Worker, có giới hạn lượt/ngày).
 - Luyện phát âm bằng SpeechRecognition, PWA để cài lên điện thoại và học offline.

@@ -11,6 +11,7 @@
     "dev": "wrangler dev",
     "seed": "node scripts/seed.mjs",
     "db:local": "node scripts/seed.mjs && node scripts/apply.mjs --local",
+    "db:accounts": "node scripts/accounts.mjs",
     "sync": "node scripts/sync.mjs",
     "compare": "node scripts/compare.mjs",
     "typecheck": "tsc --noEmit",
