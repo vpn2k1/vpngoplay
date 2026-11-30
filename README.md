@@ -403,7 +403,7 @@ Mọi từ, câu ví dụ, câu luyện, nội dung Ngữ pháp & Phát âm, h�
 Cách workflow chạy:
 1. Mỗi lần push lên `main` có thay đổi nội dung (`public/decks`, `public/grammar`, `public/talk`, `public/sentences`…), workflow chỉ tạo file cho câu mới hoặc câu đã sửa.
 2. Nó xoá file không còn dùng, ghi `public/audio/manifest.json`, rồi tự commit.
-3. Workflow Deploy chạy lại theo commit đó (bỏ qua commit chỉ có audio).
+3. Cloudflare Builds chạy lại theo commit đó (đặt Exclude paths `public/audio/**` để bỏ qua commit chỉ có audio).
 
 Chạy tay: GitHub → **Actions → Generate audio → Run workflow**. Trong lúc chờ, câu chưa có file sẽ dùng giọng có sẵn của máy.
 
@@ -463,7 +463,14 @@ VITE_AUDIO_BASE_URL=https://audio.vpndigital.io.vn npm run build
 npx wrangler deploy        # gắn luôn custom domain play.vpndigital.io.vn
 ```
 
-Mỗi lần push lên `main`, workflow `.github/workflows/deploy.yml` tự deploy cả API và web (cần secret `CLOUDFLARE_API_TOKEN` quyền Workers + D1 + zone, và `CLOUDFLARE_ACCOUNT_ID`).
+Mỗi lần push lên `main`, Cloudflare Workers Builds tự build và deploy (Worker → Settings → Builds, kết nối repo GitHub):
+
+| Worker | Root directory | Build command | Deploy command |
+|---|---|---|---|
+| `vpngoplay-web` | `/` | `npm run build` | `npx wrangler deploy` |
+| `vpngoplay-api` | `api` | `npm ci && node scripts/accounts.mjs --remote` | `npx wrangler deploy` |
+
+API token của build cần quyền Workers Scripts, D1 (Edit) và Workers Routes. URL API và audio nằm trong `.env.production`, không cần đặt biến trên dashboard.
 
 ## Tài khoản & bảng xếp hạng
 
