@@ -1,0 +1,9 @@
+// Web (Vite SPA) as a Worker with static assets. Deploy: build with VITE_API_URL / VITE_AUDIO_BASE_URL
+// set (see README), then `npx wrangler deploy` here. Audio is served from R2, so dist/audio is skipped.
+{
+  "$schema": "api/node_modules/wrangler/config-schema.json",
+  "name": "vpngoplay-web",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "./dist", "not_found_handling": "single-page-application" },
+  "routes": [{ "pattern": "play.vpndigital.io.vn", "custom_domain": true }]
+}

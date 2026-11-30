@@ -466,15 +466,17 @@ npx vercel --prod # bản production
 
 `vercel.json` đã có rewrite để các route của SPA (vd. `/decks/ja-exam-n5/match`) không bị 404 khi tải lại trang.
 
-## Deploy lên Cloudflare Pages (play.vpndigital.io.vn)
+## Deploy lên Cloudflare (play.vpndigital.io.vn)
 
-1. Cloudflare → **Workers & Pages → Create → Pages → Connect to Git** → chọn repo, nhánh production `main`.
-2. Build command `npm run build`, output `dist`.
-3. Biến môi trường build: `VITE_AUDIO_BASE_URL=https://audio.vpndigital.io.vn`, `VITE_API_URL` (URL Worker API), `VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY`.
-4. **Custom domains** → `play.vpndigital.io.vn` (Cloudflare tự tạo CNAME).
-5. Nếu dùng đăng nhập, thêm `https://play.vpndigital.io.vn` vào Supabase Auth → Redirect URLs.
+Web chạy như một Worker phục vụ file tĩnh (`wrangler.jsonc` ở thư mục gốc; Cloudflare đã gộp Pages vào Workers). Audio nằm trên R2 nên `public/.assetsignore` bỏ `audio` khỏi bản deploy.
 
-`public/_redirects` là rewrite SPA của Pages (tương đương `vercel.json`).
+```bash
+VITE_API_URL=https://vpngoplay-api.nam-6ea.workers.dev \
+VITE_AUDIO_BASE_URL=https://audio.vpndigital.io.vn npm run build
+npx wrangler deploy        # gắn luôn custom domain play.vpndigital.io.vn
+```
+
+`VITE_SUPABASE_URL` / `VITE_SUPABASE_KEY` lấy từ `.env`. Nếu dùng đăng nhập, thêm `https://play.vpndigital.io.vn` vào Supabase Auth → Redirect URLs.
 
 ## Tài khoản & bảng xếp hạng
 
