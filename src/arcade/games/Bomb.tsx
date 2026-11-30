@@ -1,14 +1,15 @@
+import { picture } from '../../components/icons'
 import confetti from 'canvas-confetti'
-import { SkipForward } from 'lucide-react'
+import { SkipForward } from '../../components/ui-icons'
 import { AnimatePresence, motion, useMotionValue, useTransform } from 'motion/react'
 import { memo, useEffect, useMemo, useState, type ReactNode } from 'react'
-import BombIcon from '~icons/fluent-emoji/bomb'
-import BrokenHeart from '~icons/fluent-emoji/broken-heart'
-import Collision from '~icons/fluent-emoji/collision'
-import DashingAway from '~icons/fluent-emoji/dashing-away'
-import Dizzy from '~icons/fluent-emoji/dizzy'
-import SweatDroplets from '~icons/fluent-emoji/sweat-droplets'
-import ThoughtBalloon from '~icons/fluent-emoji/thought-balloon'
+const BombIcon = picture('/images/icons/fluent-emoji-bomb.png')
+const BrokenHeart = picture('/images/icons/fluent-emoji-broken-heart.png')
+const Collision = picture('/images/icons/fluent-emoji-collision.png')
+const DashingAway = picture('/images/icons/fluent-emoji-dashing-away.png')
+const Dizzy = picture('/images/icons/fluent-emoji-dizzy.png')
+const SweatDroplets = picture('/images/icons/fluent-emoji-sweat-droplets.png')
+const ThoughtBalloon = picture('/images/icons/fluent-emoji-thought-balloon.png')
 import { Fire, MASCOT, PartyPopper, RedHeart, Robot, WhiteHeart, type IconType } from '../../components/icons'
 import { SpeakButton, cx } from '../../components/ui'
 import { meaningAnswers } from '../../lib/answer'

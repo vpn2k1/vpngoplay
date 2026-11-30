@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import confetti from 'canvas-confetti'
-import { ArrowLeft, Check, ChevronDown, RotateCcw, Snail, Volume2, X } from 'lucide-react'
+import { ArrowLeft, Check, ChevronDown, RotateCcw, Snail, Volume2, X } from './ui-icons'
 import { AnimatePresence, motion } from 'motion/react'
 import { Fragment, useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { sfx } from '../lib/sfx'

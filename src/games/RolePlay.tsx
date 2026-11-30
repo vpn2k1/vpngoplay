@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { X } from '../components/ui-icons'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { SpeechBalloon } from '../components/icons'

@@ -1,6 +1,6 @@
 import { focusManager, keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
-import { ChevronLeft, ChevronRight, CloudOff, MessageSquarePlus, RefreshCw } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CloudOff, MessageSquarePlus, RefreshCw } from '../components/ui-icons'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { z } from 'zod'
 import { FLAG, SpeechBalloon } from '../components/icons'

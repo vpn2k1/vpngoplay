@@ -1,10 +1,11 @@
+import { picture } from '../../components/icons'
 import confetti from 'canvas-confetti'
-import { Check, Volume2, X } from 'lucide-react'
+import { Check, Volume2, X } from '../../components/ui-icons'
 import { AnimatePresence, motion, type TargetAndTransition, type Transition } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
-import Gloves from '~icons/fluent-emoji/gloves'
-import Handshake from '~icons/fluent-emoji/handshake'
-import SoccerBall from '~icons/fluent-emoji/soccer-ball'
+const Gloves = picture('/images/icons/fluent-emoji-gloves.png')
+const Handshake = picture('/images/icons/fluent-emoji-handshake.png')
+const SoccerBall = picture('/images/icons/fluent-emoji-soccer-ball.png')
 import { Fire, MASCOT, Robot, Trophy } from '../../components/icons'
 import { SpeakButton, cx } from '../../components/ui'
 import { meaningAnswers } from '../../lib/answer'

@@ -1,5 +1,5 @@
 import confetti from 'canvas-confetti'
-import { Check, Volume2 } from 'lucide-react'
+import { Check, Volume2 } from '../../components/ui-icons'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { Fire } from '../../components/icons'

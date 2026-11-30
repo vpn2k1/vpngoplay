@@ -27,7 +27,7 @@ html {
 /* Illustrated icons are <img> elements (see iconAsImage in vite.config.ts). Same default size as the
    inline SVGs they replace; in the base layer, so size-* utilities always win. */
 @layer base {
-  img.fluent-icon {
+  img.fluent-icon, .raster-ui-icon {
     width: 1.2em;
     height: 1.2em;
     max-width: none;

@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { BookOpen, ChevronRight, Clock, MessageSquareText } from 'lucide-react'
+import { BookOpen, ChevronRight, Clock, MessageSquareText } from '../components/ui-icons'
 import { motion } from 'motion/react'
 import { Fragment, type ReactNode } from 'react'
 import { ProfileForm } from '../components/ProfileForm'

@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from '../../components/ui-icons'
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { meaningAnswers } from '../../lib/answer'
 import { sfx } from '../../lib/sfx'

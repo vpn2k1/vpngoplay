@@ -1,4 +1,4 @@
-import { Info, Rabbit, Snail, Volume2 } from 'lucide-react'
+import { Info, Rabbit, Snail, Volume2 } from './ui-icons'
 import { hasBrowserTts, previewVoice, useVoices } from '../lib/speech'
 import { useProgress } from '../lib/store'
 import { LANGS, type Lang } from '../lib/types'

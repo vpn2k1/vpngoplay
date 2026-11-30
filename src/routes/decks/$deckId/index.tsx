@@ -1,7 +1,7 @@
 import { SaveWordButton } from '../../../components/SaveWordButton'
 import { PosTags, WordForms } from '../../../components/WordInfo'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { BookOpen, ChevronDown, ChevronRight, Clock, MessageSquareText } from 'lucide-react'
+import { BookOpen, ChevronDown, ChevronRight, Clock, MessageSquareText } from '../../../components/ui-icons'
 import { useState } from 'react'
 import { motion } from 'motion/react'
 import { COURSE_ICON, EXERCISE_ICON, FLAG, MASCOT, RedApple, Scroll, TRACK_ICON } from '../../../components/icons'

@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { Link, Outlet, createRootRouteWithContext, useRouterState } from '@tanstack/react-router'
-import { Settings, Trophy } from 'lucide-react'
+import { Settings, Trophy } from '../components/ui-icons'
 import { motion } from 'motion/react'
 import {
   BookmarkTabs,
@@ -10,7 +10,6 @@ import {
   Fire,
   ClapperBoard,
   GlowingStar,
-  Joystick,
   PeopleHugging,
   VideoGame,
 } from '../components/icons'
@@ -111,7 +110,7 @@ function RootLayout() {
             aria-label="VpngoPlay"
           >
             <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 shadow-md shadow-indigo-500/30">
-              <Joystick className="size-6" />
+              <img src="/images/owl-mascot.png" alt="" className="size-9 object-contain" />
             </span>
             <span className="hidden sm:inline">
               Vpngo

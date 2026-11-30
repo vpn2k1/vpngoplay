@@ -15,7 +15,7 @@ import { useDebugState, useGameLoop, useGameState } from '../engine'
 const HOLES = 9
 const GAME_TIME = 60
 const HAMMER =
-  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><text x='2' y='32' font-size='32'>🔨</text></svg>\") 8 30, pointer"
+  "url(/images/hammer-cursor.png) 8 30, pointer"
 
 type MoleState = 'up' | 'hit' | 'wrong' | 'reveal'
 interface Mole {

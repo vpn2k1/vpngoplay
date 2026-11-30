@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { CloudOff, RefreshCw, Trophy } from 'lucide-react'
+import { CloudOff, RefreshCw, Trophy } from '../components/ui-icons'
 import { motion } from 'motion/react'
 import { z } from 'zod'
 import { ARCADE_GAMES } from '../arcade/games'

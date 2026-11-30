@@ -1,11 +1,12 @@
+import { picture } from '../../components/icons'
 import confetti from 'canvas-confetti'
-import { Check, SkipForward, X } from 'lucide-react'
+import { Check, SkipForward, X } from '../../components/ui-icons'
 import { AnimatePresence, motion, useMotionValue } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { toRomaji } from 'wanakana'
-import BrokenHeart from '~icons/fluent-emoji/broken-heart'
-import LinkIcon from '~icons/fluent-emoji/link'
-import PartyPopper from '~icons/fluent-emoji/party-popper'
+const BrokenHeart = picture('/images/icons/fluent-emoji-broken-heart.png')
+const LinkIcon = picture('/images/icons/fluent-emoji-link.png')
+const PartyPopper = picture('/images/icons/fluent-emoji-party-popper.png')
 import { Fire, MASCOT, RedHeart, Robot, WhiteHeart, type IconType } from '../../components/icons'
 import { SpeakButton, cx } from '../../components/ui'
 import { meaningAnswers } from '../../lib/answer'

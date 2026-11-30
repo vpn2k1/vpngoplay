@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { AudioLines, Cloud, Save, Settings as SettingsIcon, Trash2, UserRound } from 'lucide-react'
+import { AudioLines, Cloud, Save, Settings as SettingsIcon, Trash2, UserRound } from '../components/ui-icons'
 import type { ReactNode } from 'react'
 import { AccountPanel } from '../components/AccountPanel'
 import { ProfileForm } from '../components/ProfileForm'

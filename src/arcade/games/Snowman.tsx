@@ -1,11 +1,12 @@
+import { picture } from '../../components/icons'
 import confetti from 'canvas-confetti'
-import { Check, Lightbulb, Volume2, X } from 'lucide-react'
+import { Check, Lightbulb, Volume2, X } from '../../components/ui-icons'
 import { motion } from 'motion/react'
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
-import Droplet from '~icons/fluent-emoji/droplet'
-import Snowflake from '~icons/fluent-emoji/snowflake'
-import SunWithFace from '~icons/fluent-emoji/sun-with-face'
-import TopHat from '~icons/fluent-emoji/top-hat'
+const Droplet = picture('/images/icons/fluent-emoji-droplet.png')
+const Snowflake = picture('/images/icons/fluent-emoji-snowflake.png')
+const SunWithFace = picture('/images/icons/fluent-emoji-sun-with-face.png')
+const TopHat = picture('/images/icons/fluent-emoji-top-hat.png')
 import { cx } from '../../components/ui'
 import { meaningAnswers } from '../../lib/answer'
 import { sfx } from '../../lib/sfx'

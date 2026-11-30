@@ -10,7 +10,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react'
-import { Bookmark, Pause, Play, SlidersHorizontal, X } from 'lucide-react'
+import { Bookmark, Pause, Play, SlidersHorizontal, X } from '../components/ui-icons'
 import {
   FLAG,
   Fire,

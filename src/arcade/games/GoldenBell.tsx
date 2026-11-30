@@ -1,11 +1,12 @@
+import { picture } from '../../components/icons'
 import confetti from 'canvas-confetti'
-import { Check, X } from 'lucide-react'
+import { Check, X } from '../../components/ui-icons'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import Bell from '~icons/fluent-emoji/bell'
-import RaisingHands from '~icons/fluent-emoji/raising-hands'
-import RingBuoy from '~icons/fluent-emoji/ring-buoy'
-import Sparkles from '~icons/fluent-emoji/sparkles'
+const Bell = picture('/images/icons/fluent-emoji-bell.png')
+const RaisingHands = picture('/images/icons/fluent-emoji-raising-hands.png')
+const RingBuoy = picture('/images/icons/fluent-emoji-ring-buoy.png')
+const Sparkles = picture('/images/icons/fluent-emoji-sparkles.png')
 import { SpeakButton, cx } from '../../components/ui'
 import { meaningAnswers } from '../../lib/answer'
 import { sfx } from '../../lib/sfx'

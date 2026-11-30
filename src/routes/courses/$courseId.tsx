@@ -1,6 +1,6 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { BookOpen, Check, Clock, ListOrdered, Lock, Play, Search } from 'lucide-react'
+import { BookOpen, Check, Clock, ListOrdered, Lock, Play, Search } from '../../components/ui-icons'
 import { motion } from 'motion/react'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { z } from 'zod'

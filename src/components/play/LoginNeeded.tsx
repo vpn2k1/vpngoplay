@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Lock, LogIn } from 'lucide-react'
+import { Lock, LogIn } from '../ui-icons'
 
 /** Shown to signed-out players: rooms need an account. */
 export function LoginNeeded({ action = 'tạo phòng hoặc vào phòng bạn bè' }: { action?: string }) {

@@ -1,4 +1,4 @@
-import { Snail, Volume2 } from 'lucide-react'
+import { Snail, Volume2 } from '../components/ui-icons'
 import { useState } from 'react'
 import { makeChoices, readingOf } from '../arcade/challenge'
 import { pick } from '../arcade/engine'

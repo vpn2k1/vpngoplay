@@ -1,8 +1,9 @@
+import { picture } from '../../components/icons'
 import confetti from 'canvas-confetti'
-import { Flag, Lightbulb, Trophy } from 'lucide-react'
+import { Flag, Lightbulb, Trophy } from '../../components/ui-icons'
 import { motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
-import MagnifyingGlass from '~icons/fluent-emoji/magnifying-glass-tilted-left'
+const MagnifyingGlass = picture('/images/icons/fluent-emoji-magnifying-glass-tilted-left.png')
 import { cx } from '../../components/ui'
 import { meaningAnswers } from '../../lib/answer'
 import { sfx } from '../../lib/sfx'

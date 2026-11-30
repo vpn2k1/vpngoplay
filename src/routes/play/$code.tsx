@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { Check, Copy, Loader2, Play, RotateCcw, X } from 'lucide-react'
+import { Check, Copy, Loader2, Play, RotateCcw, X } from '../../components/ui-icons'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { z } from 'zod'

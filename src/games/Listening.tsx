@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Snail, Volume2 } from 'lucide-react'
+import { Eye, EyeOff, Snail, Volume2 } from '../components/ui-icons'
 import { useState } from 'react'
 import { EXERCISE_ICON } from '../components/icons'
 import { SpeakButton } from '../components/ui'

@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { X } from '../components/ui-icons'
 import { motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { GRAMMAR_ICON } from '../components/icons'

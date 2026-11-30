@@ -50,6 +50,7 @@ export function DashboardHero({
       <div className="pointer-events-none absolute -top-16 -right-10 size-56 rounded-full bg-white/10" />
       <div className="pointer-events-none absolute -bottom-20 left-10 size-40 rounded-full bg-white/10" />
       <div className="relative flex items-center gap-4">
+        <img src="/images/learning-hero.png" alt="" className="hidden h-32 w-40 shrink-0 object-contain lg:block" />
         <div className="min-w-0 flex-1">
           <p className="inline-flex items-center gap-1.5 font-semibold text-indigo-100">
             Xin chào{name ? `, ${name}` : ''} <WavingHand className="size-5" />

@@ -1,13 +1,14 @@
+import { picture } from '../../components/icons'
 import confetti from 'canvas-confetti'
-import { ArrowRight, Check, Flag } from 'lucide-react'
+import { ArrowRight, Check, Flag } from '../../components/ui-icons'
 import { motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
-import KeyIcon from '~icons/fluent-emoji/key'
-import Locked from '~icons/fluent-emoji/locked'
-import PartyPopper from '~icons/fluent-emoji/party-popper'
-import PuzzlePiece from '~icons/fluent-emoji/puzzle-piece'
-import Stopwatch from '~icons/fluent-emoji/stopwatch'
-import WhiteFlag from '~icons/fluent-emoji/white-flag'
+const KeyIcon = picture('/images/icons/fluent-emoji-key.png')
+const Locked = picture('/images/icons/fluent-emoji-locked.png')
+const PartyPopper = picture('/images/icons/fluent-emoji-party-popper.png')
+const PuzzlePiece = picture('/images/icons/fluent-emoji-puzzle-piece.png')
+const Stopwatch = picture('/images/icons/fluent-emoji-stopwatch.png')
+const WhiteFlag = picture('/images/icons/fluent-emoji-white-flag.png')
 import { SpeakButton, cx } from '../../components/ui'
 import { sfx } from '../../lib/sfx'
 import { speak } from '../../lib/speech'

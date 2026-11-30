@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { CloudOff, DoorOpen, Lock, Plus } from 'lucide-react'
+import { CloudOff, DoorOpen, Lock, Plus } from '../../components/ui-icons'
 import { useState } from 'react'
 import { ARCADE_GAMES, type ArcadeGame } from '../../arcade/games'
 import { GAME_ICON, PeopleHugging } from '../../components/icons'

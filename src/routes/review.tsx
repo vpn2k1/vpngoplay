@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
-import { Bookmark, Clock, Dices, GraduationCap, X } from 'lucide-react'
+import { Bookmark, Clock, Dices, GraduationCap, X } from '../components/ui-icons'
 import { useMemo } from 'react'
 import { ARCADE_GAMES, randomGameId } from '../arcade/games'
 import { BookmarkTabs, FLAG, GAME_ICON } from '../components/icons'

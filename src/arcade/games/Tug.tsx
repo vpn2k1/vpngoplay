@@ -1,5 +1,5 @@
 import confetti from 'canvas-confetti'
-import { SkipForward } from 'lucide-react'
+import { SkipForward } from '../../components/ui-icons'
 import { AnimatePresence, motion, useMotionValue, useTransform } from 'motion/react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { MASCOT, Robot, TriangularFlag } from '../../components/icons'

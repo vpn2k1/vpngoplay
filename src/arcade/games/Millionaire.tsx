@@ -1,12 +1,13 @@
+import { picture } from '../../components/icons'
 import confetti from 'canvas-confetti'
-import { ChevronRight, Volume2, X } from 'lucide-react'
+import { ChevronRight, Volume2, X } from '../../components/ui-icons'
 import { AnimatePresence, motion, type TargetAndTransition, type Transition } from 'motion/react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import BustsInSilhouette from '~icons/fluent-emoji/busts-in-silhouette'
-import CounterclockwiseArrows from '~icons/fluent-emoji/counterclockwise-arrows-button'
-import MoneyBag from '~icons/fluent-emoji/money-bag'
-import Sparkles from '~icons/fluent-emoji/sparkles'
-import StudioMicrophone from '~icons/fluent-emoji/studio-microphone'
+const BustsInSilhouette = picture('/images/icons/fluent-emoji-busts-in-silhouette.png')
+const CounterclockwiseArrows = picture('/images/icons/fluent-emoji-counterclockwise-arrows-button.png')
+const MoneyBag = picture('/images/icons/fluent-emoji-money-bag.png')
+const Sparkles = picture('/images/icons/fluent-emoji-sparkles.png')
+const StudioMicrophone = picture('/images/icons/fluent-emoji-studio-microphone.png')
 import { cx } from '../../components/ui'
 import { meaningAnswers } from '../../lib/answer'
 import { sfx } from '../../lib/sfx'

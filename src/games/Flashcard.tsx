@@ -6,7 +6,7 @@ import { Button, GameShell, ResultCard, SpeakButton, cx, starsFor } from '../com
 import { sfx } from '../lib/sfx'
 import { speak } from '../lib/speech'
 import { GRADES, cardKey, schedule, type Grade, type SrsCard } from '../lib/srs'
-import { RotateCcw, Sparkles } from 'lucide-react'
+import { RotateCcw, Sparkles } from '../components/ui-icons'
 import { EXERCISE_ICON, MASCOT } from '../components/icons'
 import { useProgress } from '../lib/store'
 import { LANGS, type Deck, type Word } from '../lib/types'

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useState, type PointerEvent } from 'react'
-import BasketRaw from '~icons/fluent-emoji/basket?raw'
+const BasketRaw = '/images/icons/fluent-emoji-basket.png'
 import { SpeakButton, cx } from '../../components/ui'
 import { meaningAnswers } from '../../lib/answer'
 import { sfx } from '../../lib/sfx'

@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Eye, EyeOff, Languages, X } from 'lucide-react'
+import { Eye, EyeOff, Languages, X } from '../components/ui-icons'
 import { LayoutGroup, motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { EXERCISE_ICON, WritingHand } from '../components/icons'

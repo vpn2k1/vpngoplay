@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { ChevronLeft, ChevronRight, ExternalLink, Play, Search, X } from 'lucide-react'
-import { useMemo, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from 'react'
+import { ChevronLeft, ChevronRight, ExternalLink, Play, Search, X } from '../components/ui-icons'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { z } from 'zod'
 import { Books, ClapperBoard, Headphone, RedQuestionMark, SpeechBalloon } from '../components/icons'
 import { cx } from '../components/ui'
@@ -19,7 +19,7 @@ export const Route = createFileRoute('/docs')({
   component: DocsPage,
 })
 
-const GROUP_ICON: Record<VideoGroup, ComponentType<SVGProps<SVGSVGElement>>> = {
+const GROUP_ICON: Record<VideoGroup, import('../components/icons').IconType> = {
   listening: Headphone,
   vocab: Books,
   talk: SpeechBalloon,
@@ -240,15 +240,6 @@ function GroupChip({
   )
 }
 
-/** TikTok's note mark in its three colours. */
 function TikTokLogo({ className }: { className?: string }) {
-  const d =
-    'M33.5 4h-6.6v26.4a5.6 5.6 0 1 1-5.6-5.6c.5 0 1 .1 1.5.2v-6.8a12.4 12.4 0 1 0 10.7 12.2V17.2a15.6 15.6 0 0 0 9.1 2.9v-6.7a9.1 9.1 0 0 1-9.1-9.1Z'
-  return (
-    <svg viewBox="0 0 48 48" className={className} aria-hidden>
-      <path d={d} fill="#25F4EE" transform="translate(-1.5 -1.5)" />
-      <path d={d} fill="#FE2C55" transform="translate(1.5 1.5)" />
-      <path d={d} fill="#fff" />
-    </svg>
-  )
+  return <img src="/images/icons/tiktok.png" alt="" className={className} />
 }

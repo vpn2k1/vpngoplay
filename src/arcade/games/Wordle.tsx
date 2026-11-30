@@ -1,11 +1,12 @@
+import { picture } from '../../components/icons'
 import confetti from 'canvas-confetti'
-import { ArrowRight, Delete, Flag, Volume2 } from 'lucide-react'
+import { ArrowRight, Delete, Flag, Volume2 } from '../../components/ui-icons'
 import { motion } from 'motion/react'
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
-import LightBulb from '~icons/fluent-emoji/light-bulb'
-import Locked from '~icons/fluent-emoji/locked'
-import PartyPopper from '~icons/fluent-emoji/party-popper'
-import PensiveFace from '~icons/fluent-emoji/pensive-face'
+const LightBulb = picture('/images/icons/fluent-emoji-light-bulb.png')
+const Locked = picture('/images/icons/fluent-emoji-locked.png')
+const PartyPopper = picture('/images/icons/fluent-emoji-party-popper.png')
+const PensiveFace = picture('/images/icons/fluent-emoji-pensive-face.png')
 import { cx } from '../../components/ui'
 import { sfx } from '../../lib/sfx'
 import { speak } from '../../lib/speech'

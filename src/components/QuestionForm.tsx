@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Plus, Send, X } from 'lucide-react'
+import { Plus, Send, X } from './ui-icons'
 import { useState } from 'react'
 import { useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { MAX_OPTIONS, postQuestion, questionSchema } from '../lib/community'

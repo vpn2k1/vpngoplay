@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { Eye, EyeOff, Languages, Mic, Play, Square, Trophy } from 'lucide-react'
+import { Eye, EyeOff, Languages, Mic, Play, Square, Trophy } from '../../components/ui-icons'
 import { useEffect, useRef, useState } from 'react'
 import { SpeechBalloon, TALK_ICON, ThinkingFace } from '../../components/icons'
 import { SentenceText } from '../../components/SentenceText'

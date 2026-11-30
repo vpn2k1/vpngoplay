@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { ChevronDown, Lightbulb, PencilLine, Trophy } from 'lucide-react'
+import { ChevronDown, Lightbulb, PencilLine, Trophy } from '../../components/ui-icons'
 import { useState, type ReactNode } from 'react'
 import { GRAMMAR_ICON, ThinkingFace } from '../../components/icons'
 import { BackLabel, Button, SpeakButton, cx } from '../../components/ui'

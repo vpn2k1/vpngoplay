@@ -1,4 +1,4 @@
-import { Check, Volume2, X } from 'lucide-react'
+import { Check, Volume2, X } from '../../components/ui-icons'
 import { AnimatePresence, motion, useMotionValue, useTransform, type PanInfo } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { CheckMarkButton, CrossMark, Fire } from '../../components/icons'

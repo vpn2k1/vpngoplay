@@ -1,9 +1,10 @@
+import { picture } from '../../components/icons'
 import confetti from 'canvas-confetti'
-import { ArrowRight, Check, Delete, Eye, Lightbulb, Shuffle, SkipForward, Trophy } from 'lucide-react'
+import { ArrowRight, Check, Delete, Eye, Lightbulb, Shuffle, SkipForward, Trophy } from '../../components/ui-icons'
 import { motion } from 'motion/react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
-import FerrisWheel from '~icons/fluent-emoji/ferris-wheel'
-import WrappedGift from '~icons/fluent-emoji/wrapped-gift'
+const FerrisWheel = picture('/images/icons/fluent-emoji-ferris-wheel.png')
+const WrappedGift = picture('/images/icons/fluent-emoji-wrapped-gift.png')
 import { cx } from '../../components/ui'
 import { sfx } from '../../lib/sfx'
 import { speak } from '../../lib/speech'

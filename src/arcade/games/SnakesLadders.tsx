@@ -1,8 +1,9 @@
+import { picture } from '../../components/icons'
 import confetti from 'canvas-confetti'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import GameDie from '~icons/fluent-emoji/game-die'
-import Handshake from '~icons/fluent-emoji/handshake'
+const GameDie = picture('/images/icons/fluent-emoji-game-die.png')
+const Handshake = picture('/images/icons/fluent-emoji-handshake.png')
 import { MASCOT, PartyPopper, Robot, Trophy, type IconType } from '../../components/icons'
 import { SpeakButton, cx } from '../../components/ui'
 import { meaningAnswers } from '../../lib/answer'

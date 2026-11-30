@@ -1,8 +1,9 @@
+import { picture } from '../../components/icons'
 import confetti from 'canvas-confetti'
-import { X } from 'lucide-react'
+import { X } from '../../components/ui-icons'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import Handshake from '~icons/fluent-emoji/handshake'
+const Handshake = picture('/images/icons/fluent-emoji-handshake.png')
 import { MASCOT, PartyPopper, Robot, Trophy, type IconType } from '../../components/icons'
 import { SpeakButton, cx } from '../../components/ui'
 import { meaningAnswers } from '../../lib/answer'
@@ -601,79 +602,12 @@ function ThinkingDots() {
 
 const MARK_POP = { type: 'spring', stiffness: 380, damping: 13 } as const
 
-/** Cartoon strokes: a white outline, the colour, and a thin highlight. */
-const X_LAYERS = [
-  { color: '#fff', width: 30, shift: 0 },
-  { color: '#6366f1', width: 18, shift: 0 },
-  { color: '#c7d2fe', width: 5, shift: -3 },
-]
-const O_LAYERS = [
-  { color: '#fff', width: 30, r: 29, length: 1 },
-  { color: '#f43f5e', width: 18, r: 29, length: 1 },
-  { color: '#fecdd3', width: 5, r: 31, length: 0.3 },
-]
-
-/** The learner's mark: a chunky indigo ✕ drawn in two strokes. */
 function XMark() {
-  const strokes = ['M27 27L73 73', 'M73 27L27 73']
-  return (
-    <motion.svg
-      viewBox="0 0 100 100"
-      aria-hidden
-      initial={{ scale: 0.3, rotate: -30 }}
-      animate={{ scale: 1, rotate: 0 }}
-      transition={MARK_POP}
-      className="pointer-events-none absolute inset-0 m-auto size-[80%] drop-shadow-[0_4px_0_rgba(55,48,163,.35)]"
-    >
-      {strokes.map((d, k) => (
-        <g key={d} fill="none" strokeLinecap="round">
-          {X_LAYERS.map((layer) => (
-            <motion.path
-              key={layer.color}
-              d={d}
-              stroke={layer.color}
-              strokeWidth={layer.width}
-              transform={`translate(${layer.shift} ${layer.shift})`}
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ type: 'tween', duration: 0.22, delay: k * 0.18 }}
-            />
-          ))}
-        </g>
-      ))}
-    </motion.svg>
-  )
+  return <motion.img src="/images/icons/mark-x.png" alt="" initial={{ scale: 0.3 }} animate={{ scale: 1 }} transition={MARK_POP} className="pointer-events-none absolute inset-0 m-auto size-[80%] drop-shadow-md" />
 }
 
-/** The robot's mark: a rose ◯. */
 function OMark() {
-  return (
-    <motion.svg
-      viewBox="0 0 100 100"
-      aria-hidden
-      initial={{ scale: 0.3 }}
-      animate={{ scale: 1 }}
-      transition={MARK_POP}
-      className="pointer-events-none absolute inset-0 m-auto size-[80%] drop-shadow-[0_4px_0_rgba(159,18,57,.35)]"
-    >
-      {O_LAYERS.map((layer) => (
-        <motion.circle
-          key={layer.color}
-          cx={50}
-          cy={50}
-          r={layer.r}
-          fill="none"
-          stroke={layer.color}
-          strokeWidth={layer.width}
-          strokeLinecap="round"
-          transform="rotate(-90 50 50)"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: layer.length }}
-          transition={{ type: 'tween', duration: 0.35 }}
-        />
-      ))}
-    </motion.svg>
-  )
+  return <motion.img src="/images/icons/mark-o.png" alt="" initial={{ scale: 0.3 }} animate={{ scale: 1 }} transition={MARK_POP} className="pointer-events-none absolute inset-0 m-auto size-[80%] drop-shadow-md" />
 }
 
 /** The line through a winning row, column or diagonal. */

@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { BookOpen, ChevronRight, Clock } from 'lucide-react'
+import { BookOpen, ChevronRight, Clock } from '../components/ui-icons'
 import { motion } from 'motion/react'
 import { Scroll } from '../components/icons'
 import { BackLabel, ProgressBar, cx } from '../components/ui'

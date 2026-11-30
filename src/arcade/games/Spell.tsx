@@ -1,4 +1,4 @@
-import { Check, Lightbulb, SkipForward, Volume2, X } from 'lucide-react'
+import { Check, Lightbulb, SkipForward, Volume2, X } from '../../components/ui-icons'
 import { motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { Fire } from '../../components/icons'

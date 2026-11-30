@@ -1,4 +1,4 @@
-import { Bookmark } from 'lucide-react'
+import { Bookmark } from './ui-icons'
 import { motion } from 'motion/react'
 import { toSaved } from '../lib/review'
 import { useProgress } from '../lib/store'

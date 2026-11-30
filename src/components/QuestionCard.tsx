@@ -1,4 +1,4 @@
-import { Trash2, Users } from 'lucide-react'
+import { Trash2, Users } from './ui-icons'
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import {

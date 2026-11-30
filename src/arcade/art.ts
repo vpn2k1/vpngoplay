@@ -2,36 +2,36 @@
 // sprites — the same soft, rounded look on every device, unlike system emoji fonts — and the
 // scenery (sky, sun, puffy clouds, rolling hills, grassy ground) is drawn procedurally so it can
 // scroll in parallax layers. Labels are speech bubbles with a white body and a drop shadow.
-import Balloon from '~icons/fluent-emoji/balloon?raw'
-import Banana from '~icons/fluent-emoji/banana?raw'
-import BabyChick from '~icons/fluent-emoji/baby-chick?raw'
-import Bird from '~icons/fluent-emoji/bird?raw'
-import Cactus from '~icons/fluent-emoji/cactus?raw'
-import Cherries from '~icons/fluent-emoji/cherries?raw'
-import CheckeredFlag from '~icons/fluent-emoji/chequered-flag?raw'
-import Collision from '~icons/fluent-emoji/collision?raw'
-import Comet from '~icons/fluent-emoji/comet?raw'
-import CrescentMoon from '~icons/fluent-emoji/crescent-moon?raw'
-import DeciduousTree from '~icons/fluent-emoji/deciduous-tree?raw'
-import EvergreenTree from '~icons/fluent-emoji/evergreen-tree?raw'
-import GlowingStar from '~icons/fluent-emoji/glowing-star?raw'
-import Grapes from '~icons/fluent-emoji/grapes?raw'
-import Mushroom from '~icons/fluent-emoji/mushroom?raw'
-import PalmTree from '~icons/fluent-emoji/palm-tree?raw'
-import Peach from '~icons/fluent-emoji/peach?raw'
-import RedApple from '~icons/fluent-emoji/red-apple?raw'
-import RingedPlanet from '~icons/fluent-emoji/ringed-planet?raw'
-import Rock from '~icons/fluent-emoji/rock?raw'
-import Rocket from '~icons/fluent-emoji/rocket?raw'
-import Sparkles from '~icons/fluent-emoji/sparkles?raw'
-import Star from '~icons/fluent-emoji/star?raw'
-import Strawberry from '~icons/fluent-emoji/strawberry?raw'
-import Sunflower from '~icons/fluent-emoji/sunflower?raw'
-import TRex from '~icons/fluent-emoji/t-rex?raw'
-import Tangerine from '~icons/fluent-emoji/tangerine?raw'
-import Tulip from '~icons/fluent-emoji/tulip?raw'
-import Watermelon from '~icons/fluent-emoji/watermelon?raw'
-import WrappedGift from '~icons/fluent-emoji/wrapped-gift?raw'
+const Balloon = '/images/icons/fluent-emoji-balloon.png'
+const Banana = '/images/icons/fluent-emoji-banana.png'
+const BabyChick = '/images/icons/fluent-emoji-baby-chick.png'
+const Bird = '/images/icons/fluent-emoji-bird.png'
+const Cactus = '/images/icons/fluent-emoji-cactus.png'
+const Cherries = '/images/icons/fluent-emoji-cherries.png'
+const CheckeredFlag = '/images/icons/fluent-emoji-chequered-flag.png'
+const Collision = '/images/icons/fluent-emoji-collision.png'
+const Comet = '/images/icons/fluent-emoji-comet.png'
+const CrescentMoon = '/images/icons/fluent-emoji-crescent-moon.png'
+const DeciduousTree = '/images/icons/fluent-emoji-deciduous-tree.png'
+const EvergreenTree = '/images/icons/fluent-emoji-evergreen-tree.png'
+const GlowingStar = '/images/icons/fluent-emoji-glowing-star.png'
+const Grapes = '/images/icons/fluent-emoji-grapes.png'
+const Mushroom = '/images/icons/fluent-emoji-mushroom.png'
+const PalmTree = '/images/icons/fluent-emoji-palm-tree.png'
+const Peach = '/images/icons/fluent-emoji-peach.png'
+const RedApple = '/images/icons/fluent-emoji-red-apple.png'
+const RingedPlanet = '/images/icons/fluent-emoji-ringed-planet.png'
+const Rock = '/images/icons/fluent-emoji-rock.png'
+const Rocket = '/images/icons/fluent-emoji-rocket.png'
+const Sparkles = '/images/icons/fluent-emoji-sparkles.png'
+const Star = '/images/icons/fluent-emoji-star.png'
+const Strawberry = '/images/icons/fluent-emoji-strawberry.png'
+const Sunflower = '/images/icons/fluent-emoji-sunflower.png'
+const TRex = '/images/icons/fluent-emoji-t-rex.png'
+const Tangerine = '/images/icons/fluent-emoji-tangerine.png'
+const Tulip = '/images/icons/fluent-emoji-tulip.png'
+const Watermelon = '/images/icons/fluent-emoji-watermelon.png'
+const WrappedGift = '/images/icons/fluent-emoji-wrapped-gift.png'
 
 const SVG = {
   balloon: Balloon,
@@ -70,19 +70,11 @@ export type SpriteName = keyof typeof SVG
 
 const images = new Map<SpriteName, HTMLImageElement>()
 
-/**
- * An <img> for a Fluent Emoji SVG (`import X from '~icons/fluent-emoji/x?raw'`). The SVG is given a
- * large intrinsic size so browsers that rasterise SVG images at their natural size (Safari) still
- * draw them crisply when scaled up. Games with pictures of their own create them once, at module level.
- */
-export function svgImage(raw: string): HTMLImageElement {
-  // Outside a browser (tests) there is nothing to draw on: an empty stand-in that never "loads".
+/** Load a raster sprite; return an unloaded stand-in during server-side tests. */
+export function svgImage(src: string): HTMLImageElement {
   if (typeof Image === 'undefined') return { complete: false, naturalWidth: 0 } as HTMLImageElement
-  // As an <img> source the SVG needs its namespace, which unplugin-icons' raw output leaves out.
-  let svg = raw.replace(/width="[^"]*"/, 'width="256"').replace(/height="[^"]*"/, 'height="256"')
-  if (!svg.includes('xmlns=')) svg = svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')
   const img = new Image()
-  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+  img.src = src
   return img
 }
 
@@ -101,7 +93,7 @@ export function preloadSprites() {
   for (const name of Object.keys(SVG) as SpriteName[]) sprite(name)
 }
 
-// Only canvas games import this module (its SVGs are ~370 KB): start decoding as soon as one does,
+// Start decoding raster sprites when a canvas game loads,
 // while the learner is still in its menu. Games without a canvas never load it.
 preloadSprites()
 

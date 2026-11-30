@@ -1,4 +1,4 @@
-import { Mic, Square } from 'lucide-react'
+import { Mic, Square } from './ui-icons'
 import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { RecognitionError, canRecognize, listenOnce, matchScore, stopListening } from '../lib/recognition'
