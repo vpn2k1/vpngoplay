@@ -20,14 +20,15 @@ const FILE_BYTES = 4_000_000
 const HASHES_DDL = 'CREATE TABLE IF NOT EXISTS hashes (key TEXT PRIMARY KEY, hash TEXT NOT NULL);'
 const cwd = join(import.meta.dirname, '..')
 
-const wrangler = (...args) =>
-  JSON.parse(
-    execFileSync('npx', ['wrangler', 'd1', 'execute', 'vpngoplay', target, '--yes', '--json', ...args], {
-      cwd,
-      maxBuffer: 256 * 1024 * 1024,
-      stdio: ['ignore', 'pipe', 'inherit'],
-    }),
-  )
+// Remote --file runs print progress lines before the JSON, so parse from the line that starts it.
+const wrangler = (...args) => {
+  const out = execFileSync('npx', ['wrangler', 'd1', 'execute', 'vpngoplay', target, '--yes', '--json', ...args], {
+    cwd,
+    maxBuffer: 256 * 1024 * 1024,
+    stdio: ['ignore', 'pipe', 'inherit'],
+  }).toString()
+  return JSON.parse(out.slice(out.search(/^\[/m)))
+}
 const query = (command) => wrangler('--command', command)[0].results
 
 // --- what is in the database ------------------------------------------------------------------
