@@ -9,6 +9,12 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as CookiesRouteImport } from './routes/cookies'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as DocsRouteImport } from './routes/docs'
@@ -38,6 +44,36 @@ import { Route as DecksDeckIdMatchRouteImport } from './routes/decks/$deckId/mat
 import { Route as DecksDeckIdQuizRouteImport } from './routes/decks/$deckId/quiz'
 import { Route as DecksDeckIdSentenceRouteImport } from './routes/decks/$deckId/sentence'
 
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiesRoute = CookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeleteAccountRoute = DeleteAccountRouteImport.update({
+  id: '/delete-account',
+  path: '/delete-account',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -181,6 +217,12 @@ const DecksDeckIdSentenceRoute = DecksDeckIdSentenceRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
+  '/cookies': typeof CookiesRoute
+  '/contact': typeof ContactRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/community': typeof CommunityRoute
   '/docs': typeof DocsRoute
   '/idioms': typeof IdiomsRoute
@@ -211,6 +253,12 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
+  '/cookies': typeof CookiesRoute
+  '/contact': typeof ContactRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/community': typeof CommunityRoute
   '/docs': typeof DocsRoute
   '/idioms': typeof IdiomsRoute
@@ -241,6 +289,12 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
+  '/cookies': typeof CookiesRoute
+  '/contact': typeof ContactRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/community': typeof CommunityRoute
   '/docs': typeof DocsRoute
   '/idioms': typeof IdiomsRoute
@@ -273,6 +327,12 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
+    | '/privacy'
+    | '/terms'
+    | '/cookies'
+    | '/contact'
+    | '/delete-account'
     | '/community'
     | '/docs'
     | '/idioms'
@@ -303,6 +363,12 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
+    | '/privacy'
+    | '/terms'
+    | '/cookies'
+    | '/contact'
+    | '/delete-account'
     | '/community'
     | '/docs'
     | '/idioms'
@@ -332,6 +398,12 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/about'
+    | '/privacy'
+    | '/terms'
+    | '/cookies'
+    | '/contact'
+    | '/delete-account'
     | '/community'
     | '/docs'
     | '/idioms'
@@ -363,6 +435,12 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  PrivacyRoute: typeof PrivacyRoute
+  TermsRoute: typeof TermsRoute
+  CookiesRoute: typeof CookiesRoute
+  ContactRoute: typeof ContactRoute
+  DeleteAccountRoute: typeof DeleteAccountRoute
   CommunityRoute: typeof CommunityRoute
   DocsRoute: typeof DocsRoute
   IdiomsRoute: typeof IdiomsRoute
@@ -391,6 +469,48 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookies': {
+      id: '/cookies'
+      path: '/cookies'
+      fullPath: '/cookies'
+      preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/delete-account': {
+      id: '/delete-account'
+      path: '/delete-account'
+      fullPath: '/delete-account'
+      preLoaderRoute: typeof DeleteAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/community': {
@@ -612,6 +732,12 @@ const DecksDeckIdRouteRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  PrivacyRoute: PrivacyRoute,
+  TermsRoute: TermsRoute,
+  CookiesRoute: CookiesRoute,
+  ContactRoute: ContactRoute,
+  DeleteAccountRoute: DeleteAccountRoute,
   CommunityRoute: CommunityRoute,
   DocsRoute: DocsRoute,
   IdiomsRoute: IdiomsRoute,

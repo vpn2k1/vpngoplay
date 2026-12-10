@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CloudOff, LogIn, LogOut, RefreshCw, UserPlus } from './ui-icons'
 import { useEffect, useState, type ComponentProps } from 'react'
@@ -141,6 +142,9 @@ function SignUpForm() {
         Không cần email. Hãy ghi nhớ mật khẩu: tài khoản không gắn email nên không tự lấy lại mật khẩu được.
       </p>
       {error && <p className="text-sm text-rose-600">{error}</p>}
+      <p className="text-xs text-slate-500">
+        Trước khi tạo tài khoản, hãy đọc <Link to="/terms" className="underline">Điều khoản sử dụng</Link> và <Link to="/privacy" className="underline">Chính sách bảo mật</Link>.
+      </p>
       <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
         <UserPlus className="size-4" /> Tạo tài khoản
       </Button>
