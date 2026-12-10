@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { AudioLines, Cloud, Save, Settings as SettingsIcon, Trash2, UserRound } from '../components/ui-icons'
 import type { ReactNode } from 'react'
 import { AccountPanel } from '../components/AccountPanel'
@@ -38,6 +38,9 @@ function Settings() {
       </h1>
       <Section icon={<Cloud className="size-5" />} title="Tài khoản & đồng bộ">
         <AccountPanel />
+        <Link to="/delete-account" className="mt-4 inline-block text-sm font-semibold text-rose-600 underline dark:text-rose-400">
+          Yêu cầu xóa tài khoản và dữ liệu
+        </Link>
       </Section>
       <Section icon={<UserRound className="size-5" />} title="Hồ sơ học tập">
         <ProfileForm

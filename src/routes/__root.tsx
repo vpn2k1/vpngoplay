@@ -13,6 +13,7 @@ import {
   PeopleHugging,
   VideoGame,
 } from '../components/icons'
+import { LegalFooter } from '../components/LegalPage'
 import { CloudSync } from '../components/CloudSync'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { cx } from '../components/ui'
@@ -45,7 +46,7 @@ function SectionTabs() {
           ? 'review'
           : pathname.startsWith('/community')
             ? 'community'
-            : pathname.startsWith('/settings')
+            : (pathname.startsWith('/settings') || ['/about', '/privacy', '/terms', '/cookies', '/contact', '/delete-account'].includes(pathname.replace(/\/$/, '')))
               ? null
               : 'learn'
   const tabs = [
@@ -163,6 +164,7 @@ function RootLayout() {
       <main className="mx-auto max-w-3xl px-4 py-6">
         <Outlet />
       </main>
+      <LegalFooter />
     </div>
   )
 }
