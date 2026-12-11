@@ -5,12 +5,10 @@ import { motion } from 'motion/react'
 import {
   BookmarkTabs,
   Books,
-  BustsInSilhouette,
   Compass,
   Fire,
   ClapperBoard,
   GlowingStar,
-  PeopleHugging,
   VideoGame,
 } from '../components/icons'
 import { LegalFooter } from '../components/LegalPage'
@@ -52,9 +50,7 @@ function SectionTabs() {
   const tabs = [
     { id: 'learn', to: '/', Icon: Books, label: 'Học tập' },
     { id: 'games', to: '/games', Icon: VideoGame, label: 'Trò chơi' },
-    { id: 'play', to: '/play', Icon: PeopleHugging, label: 'Chơi cùng' },
     { id: 'review', to: '/review', Icon: BookmarkTabs, label: 'Ôn tập' },
-    { id: 'community', to: '/community', Icon: BustsInSilhouette, label: 'Cộng đồng' },
     { id: 'docs', to: '/docs', Icon: ClapperBoard, label: 'Tài liệu' },
   ] as const
 
